@@ -43,11 +43,14 @@ func NewEngine(driverName, dsn string, option ...Option) (*Engine, error) {
 // Returns: an initialized engine, or nil and a connection or detection error.
 // Throws: none.
 func NewEngineContext(ctx context.Context, driverName, dsn string, option ...Option) (*Engine, error) {
+	if err := validateOptions(option); err != nil {
+		return nil, err
+	}
 	db, err := connect(ctx, driverName, dsn)
 	if err != nil {
 		return nil, err
 	}
-	config, err := newConfig(ctx, db, driverName, dsn, option)
+	config, err := newConfig(ctx, db, driverName, option)
 	if err != nil {
 		return nil, errors.Join(err, db.Close())
 	}
@@ -69,10 +72,13 @@ func NewEngineContext(ctx context.Context, driverName, dsn string, option ...Opt
 // Returns: an initialized engine, or a dialect detection error.
 // Throws: none.
 func NewEngineWithDB(ctx context.Context, db *sql.DB, driverName string, option ...Option) (*Engine, error) {
+	if err := validateOptions(option); err != nil {
+		return nil, err
+	}
 	if db == nil {
 		return nil, errors.New("lorm: NewEngineWithDB requires a non-nil database pool")
 	}
-	config, err := newConfig(ctx, db, driverName, "", option)
+	config, err := newConfig(ctx, db, driverName, option)
 	if err != nil {
 		return nil, err
 	}
@@ -103,13 +109,13 @@ func (e *Engine) init() {
 	if e.config.maxIdleConnsSet {
 		e.db.SetMaxIdleConns(e.config.maxIdleConns)
 	}
-	if e.config.maxOpenConns > 0 {
+	if e.config.maxOpenConnsSet {
 		e.db.SetMaxOpenConns(e.config.maxOpenConns)
 	}
-	if e.config.connMaxLifetime > 0 {
+	if e.config.connMaxLifetimeSet {
 		e.db.SetConnMaxLifetime(e.config.connMaxLifetime)
 	}
-	if e.config.connMaxIdleTime > 0 {
+	if e.config.connMaxIdleTimeSet {
 		e.db.SetConnMaxIdleTime(e.config.connMaxIdleTime)
 	}
 }
@@ -156,18 +162,19 @@ func (e *Engine) IgnoreStrategy() IgnoreStrategy {
 }
 
 func (e *Engine) session(ctx context.Context) *session {
-	if s, ok := ctx.Value(e).(*session); ok {
+	if s, ok := ctx.Value(engineSessionKey{engine: e}).(*session); ok {
 		return s
 	}
 	return &session{engine: e}
 }
 
 func (e *Engine) isTransactionSession(ctx context.Context) bool {
-	s, ok := ctx.Value(e).(*session)
+	s, ok := ctx.Value(engineSessionKey{engine: e}).(*session)
 	return ok && s != nil && s.engine == e && s.tx != nil
 }
 
-type sessionIDKey struct{}
+type engineSessionKey struct{ engine *Engine }
+type sessionIDKey struct{ engine *Engine }
 
 // TX runs fn in a transaction and reuses the current session for nested calls.
 // Unfinished transactions are rolled back on exit, including panic and runtime.Goexit.
@@ -184,7 +191,7 @@ func (e *Engine) TXWithOptions(ctx context.Context, opts *sql.TxOptions, fn func
 
 func (e *Engine) tx(ctx context.Context, opts *sql.TxOptions, fn func(context.Context) error) error {
 	// If a transaction is currently open, reuse the existing session
-	if _, ok := ctx.Value(e).(*session); ok {
+	if _, ok := ctx.Value(engineSessionKey{engine: e}).(*session); ok {
 		return fn(ctx)
 	}
 	if e.logger == nil {
@@ -218,10 +225,13 @@ func (e *Engine) tx(ctx context.Context, opts *sql.TxOptions, fn func(context.Co
 	e.logger.InfoContext(ctx, "BEGIN TRANSACTION", "sessionID", sessionID)
 
 	s := &session{engine: e, tx: tx}
-	innerCtx := context.WithValue(ctx, e, s)
-	innerCtx = context.WithValue(innerCtx, sessionIDKey{}, sessionID)
+	innerCtx := context.WithValue(ctx, engineSessionKey{engine: e}, s)
+	innerCtx = context.WithValue(innerCtx, sessionIDKey{engine: e}, sessionID)
 	if err = fn(innerCtx); err != nil {
 		rbErr := tx.Rollback()
+		if errors.Is(rbErr, sql.ErrTxDone) {
+			return err
+		}
 		if rbErr != nil {
 			e.logger.ErrorContext(ctx, "ROLLBACK failed", "sessionID", sessionID, "err", err, "rbErr", rbErr)
 			return errors.Join(err, rbErr)
@@ -246,9 +256,12 @@ func (e *Engine) txWithoutLogging(ctx context.Context, opts *sql.TxOptions, fn f
 	defer tx.Rollback()
 	s := &session{engine: e, tx: tx}
 
-	innerCtx := context.WithValue(ctx, e, s)
+	innerCtx := context.WithValue(ctx, engineSessionKey{engine: e}, s)
 	if err = fn(innerCtx); err != nil {
 		rbErr := tx.Rollback()
+		if errors.Is(rbErr, sql.ErrTxDone) {
+			return err
+		}
 		if rbErr != nil {
 			return errors.Join(err, rbErr)
 		}
@@ -259,8 +272,13 @@ func (e *Engine) txWithoutLogging(ctx context.Context, opts *sql.TxOptions, fn f
 
 // Exec executes a statement against the current session or transaction.
 func (e *Engine) Exec(ctx context.Context, query string, args ...any) (result sql.Result, err error) {
+	query, err = e.prepareSQL(query, args)
+	if err != nil {
+		return
+	}
+
 	if e.logger == nil {
-		return e.session(ctx).Exec(ctx, query, args...)
+		return e.session(ctx).execPrepared(ctx, query, args...)
 	}
 	startTime := time.Now()
 	defer func() {
@@ -270,14 +288,19 @@ func (e *Engine) Exec(ctx context.Context, query string, args ...any) (result sq
 		}
 		e.logger.InfoContext(ctx, "SQL execute success", e.sqlLogFields(ctx, query, args, nil, time.Since(startTime))...)
 	}()
-	result, err = e.session(ctx).Exec(ctx, query, args...)
+	result, err = e.session(ctx).execPrepared(ctx, query, args...)
 	return
 }
 
 // SQL executes a raw query against the current session or transaction.
 func (e *Engine) SQL(ctx context.Context, query string, args ...any) (rows *sql.Rows, err error) {
+	query, err = e.prepareSQL(query, args)
+	if err != nil {
+		return
+	}
+
 	if e.logger == nil {
-		return e.session(ctx).Query(ctx, query, args...)
+		return e.session(ctx).queryPrepared(ctx, query, args...)
 	}
 	startTime := time.Now()
 	defer func() {
@@ -287,14 +310,19 @@ func (e *Engine) SQL(ctx context.Context, query string, args ...any) (rows *sql.
 		}
 		e.logger.InfoContext(ctx, "SQL execute success", e.sqlLogFields(ctx, query, args, nil, time.Since(startTime))...)
 	}()
-	rows, err = e.session(ctx).Query(ctx, query, args...)
+	rows, err = e.session(ctx).queryPrepared(ctx, query, args...)
 	return
 }
 
 // Exist reports whether the query returns at least one row.
 func (e *Engine) Exist(ctx context.Context, query string, args ...any) (exist bool, err error) {
+	query, err = e.prepareSQL(query, args)
+	if err != nil {
+		return
+	}
+
 	if e.logger == nil {
-		return e.session(ctx).Exist(ctx, query, args...)
+		return e.session(ctx).existPrepared(ctx, query, args...)
 	}
 	startTime := time.Now()
 	defer func() {
@@ -304,18 +332,18 @@ func (e *Engine) Exist(ctx context.Context, query string, args ...any) (exist bo
 		}
 		e.logger.InfoContext(ctx, "SQL execute success", e.sqlLogFields(ctx, query, args, nil, time.Since(startTime))...)
 	}()
-	exist, err = e.session(ctx).Exist(ctx, query, args...)
+	exist, err = e.session(ctx).existPrepared(ctx, query, args...)
 	return
 }
 
-func sessionIDFromContext(ctx context.Context) (string, bool) {
-	id, ok := ctx.Value(sessionIDKey{}).(string)
+func (e *Engine) sessionIDFromContext(ctx context.Context) (string, bool) {
+	id, ok := ctx.Value(sessionIDKey{engine: e}).(string)
 	return id, ok && id != ""
 }
 
 func (e *Engine) sqlLogFields(ctx context.Context, query string, args []any, err error, elapsed time.Duration) []any {
 	fields := make([]any, 0, 10)
-	if sessionID, ok := sessionIDFromContext(ctx); ok {
+	if sessionID, ok := e.sessionIDFromContext(ctx); ok {
 		fields = append(fields, "sessionID", sessionID)
 	}
 	fields = append(fields, "SQL", query)
@@ -422,4 +450,11 @@ type DBProxy interface {
 type ScannerValuer interface {
 	sql.Scanner
 	driver.Valuer
+}
+
+func (e *Engine) prepareSQL(query string, args []any) (string, error) {
+	if len(args) == 0 {
+		return query, nil
+	}
+	return e.Placeholder().ReplacePlaceholders(query)
 }

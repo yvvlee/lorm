@@ -33,8 +33,8 @@ func TestConditionGroupsPreserveEmptyTrueAndFalse(t *testing.T) {
 		{"true or false", Or{Eq{}, In("id", []int{})}, sqlTrue, nil},
 		{"true and false", And{Eq{}, In("id", []int{})}, sqlFalse, nil},
 		{"standalone literal", And{Expr(" (( 1 = 1 )) "), Expr("TRUE"), Eq{"id": 7}}, "(id = ?)", []any{7}},
-		{"raw expression stays opaque", Or{Expr("1=1 OR status = ?", 3), Eq{"id": 7}}, "(1=1 OR status = ? OR id = ?)", []any{3, 7}},
-		{"argument order", And{Eq{"tenant": 2}, Or{In("id", []int{}), Eq{"id": 7}, Eq{"status": 3}}, Or{}}, "(tenant = ? AND (id = ? OR status = ?))", []any{2, 7, 3}},
+		{"raw expression stays opaque", Or{Expr("1=1 OR status = ?", 3), Eq{"id": 7}}, "((1=1 OR status = ?) OR (id = ?))", []any{3, 7}},
+		{"argument order", And{Eq{"tenant": 2}, Or{In("id", []int{}), Eq{"id": 7}, Eq{"status": 3}}, Or{}}, "((tenant = ?) AND (((id = ?) OR (status = ?))))", []any{2, 7, 3}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			sql, args, err := tt.pred.ToSql()
@@ -91,7 +91,7 @@ func TestConditionClausesOmitOnlyEmptyAndTrue(t *testing.T) {
 				assert.Equal(t, "DELETE FROM users WHERE tenant = ?", sql)
 				assert.Equal(t, []any{9}, args)
 			} else {
-				assert.Equal(t, "DELETE FROM users"+tt.where+" AND tenant = ?", sql)
+				assert.Equal(t, "DELETE FROM users WHERE ((id = ?)) AND (tenant = ?)", sql)
 				assert.Equal(t, append(append([]any(nil), tt.args...), 9), args)
 			}
 		})

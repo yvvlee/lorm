@@ -1,10 +1,13 @@
 package main
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
+	"go/build"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"github.com/samber/lo"
@@ -105,15 +108,18 @@ func main() {
 func argsToFiles(args []string) ([]string, error) {
 	var files []string
 	for _, arg := range args {
-		if strings.HasSuffix(arg, "/...") {
+		if filepath.Base(arg) == "..." {
 			// Handle recursive paths like "./..."
-			dir := strings.TrimSuffix(arg, "/...")
+			dir := filepath.Dir(arg)
 			if dir == "." {
 				dir = "./"
 			}
 			err := filepath.Walk(dir, func(path string, info os.FileInfo, err error) error {
 				if err != nil {
 					return err
+				}
+				if info.IsDir() && path != dir && skipDiscoveryDir(info.Name()) {
+					return filepath.SkipDir
 				}
 				if !info.IsDir() && isValidFile(path) {
 					files = append(files, path)
@@ -149,7 +155,16 @@ func argsToFiles(args []string) ([]string, error) {
 			}
 		}
 	}
-	return lo.Uniq(files), nil
+	for i, path := range files {
+		absolute, err := filepath.Abs(path)
+		if err != nil {
+			return nil, err
+		}
+		files[i] = filepath.Clean(absolute)
+	}
+	files = lo.Uniq(files)
+	sort.Strings(files)
+	return filterBuildContext(files)
 }
 
 func isValidFile(file string) bool {
@@ -160,8 +175,37 @@ func isSourceFile(file, suffix string) bool {
 	generatedSuffix := effectiveFileSuffix(suffix)
 	return strings.HasSuffix(file, ".go") &&
 		!strings.HasSuffix(file, "_test.go") &&
-		!strings.HasSuffix(file, "_gen.go") &&
 		!strings.HasSuffix(file, generatedSuffix+".go")
+}
+
+// MatchFile applies Go's build constraints, including leading license comments.
+func matchesBuildContext(path string) (bool, error) {
+	content, err := os.ReadFile(path)
+	if err != nil {
+		return false, err
+	}
+	if bytes.HasPrefix(content, []byte(generatedHeader)) {
+		return false, nil
+	}
+	match, err := build.Default.MatchFile(filepath.Dir(path), filepath.Base(path))
+	if err != nil {
+		return false, fmt.Errorf("check build constraints for %q: %w", path, err)
+	}
+	return match, nil
+}
+
+func filterBuildContext(files []string) ([]string, error) {
+	var selected []string
+	for _, path := range files {
+		match, err := matchesBuildContext(path)
+		if err != nil {
+			return nil, err
+		}
+		if match {
+			selected = append(selected, path)
+		}
+	}
+	return selected, nil
 }
 
 func filterIgnoredFiles(files []string, patterns []string) ([]string, error) {
@@ -225,4 +269,8 @@ func initWd() {
 	if err != nil {
 		panic(err)
 	}
+}
+
+func skipDiscoveryDir(name string) bool {
+	return name == "vendor" || name == "testdata" || strings.HasPrefix(name, ".") || strings.HasPrefix(name, "_")
 }

@@ -51,7 +51,7 @@ func TestSelectBuilderToSql(t *testing.T) {
 			"(SELECT aa, bb FROM dd) AS subq " +
 			"FROM e " +
 			"CROSS JOIN j1 JOIN j2 LEFT JOIN j3 RIGHT JOIN j4 INNER JOIN j5 CROSS JOIN j6 " +
-			"WHERE f = ? AND g = ? AND h = ? AND i IN (?,?,?) AND (j = ? OR (k = ?)) " +
+			"WHERE (f = ?) AND (g = ?) AND (h = ?) AND (i IN (?,?,?)) AND (((j = ?) OR ((k = ?)))) " +
 			"GROUP BY l HAVING m = n ORDER BY ? DESC, o ASC, p DESC LIMIT 12 OFFSET 13 " +
 			"FETCH FIRST ? ROWS ONLY"
 	assert.Equal(t, expectedSql, sql)
@@ -376,7 +376,7 @@ func TestSelectBuilderNestedSelectDollar(t *testing.T) {
 		From("foo").Where("x = ?").Where(nestedBuilder).ToSql()
 	assert.NoError(t, err)
 	outerSql, _ = Dollar.ReplacePlaceholders(outerSql)
-	assert.Equal(t, "SELECT * FROM foo WHERE x = $1 AND NOT EXISTS ( SELECT * FROM bar WHERE y = $2 )", outerSql)
+	assert.Equal(t, "SELECT * FROM foo WHERE (x = $1) AND (NOT EXISTS ( SELECT * FROM bar WHERE y = $2 ))", outerSql)
 }
 
 func TestSelectWithoutWhereClause(t *testing.T) {
@@ -435,7 +435,7 @@ func TestSelectSubqueryInConjunctionPlaceholderNumbering(t *testing.T) {
 
 	sql, _ = Dollar.ReplacePlaceholders(sql)
 
-	expectedSql := "SELECT * WHERE (EXISTS( SELECT a WHERE b = $1 )) AND c = $2"
+	expectedSql := "SELECT * WHERE ((EXISTS( SELECT a WHERE b = $1 ))) AND (c = $2)"
 	assert.Equal(t, expectedSql, sql)
 	assert.Equal(t, []any{1, 2}, args)
 }

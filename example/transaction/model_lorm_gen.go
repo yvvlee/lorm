@@ -3,8 +3,6 @@
 package main
 
 import (
-	"encoding/json"
-
 	"github.com/yvvlee/lorm"
 )
 
@@ -99,9 +97,18 @@ func (m *Account) LormBeforeUpdate(now lorm.HookTime) (lorm.UpdatePlan, error) {
 		Increment: make([]string, 0, 1),
 	}
 	plan.PrimaryKeyCount++
-	plan.Where = append(plan.Where, lorm.ColumnValue{Column: "id", Value: m.ID})
-	plan.Set = append(plan.Set, lorm.ColumnValue{Column: "owner", Value: m.Owner})
-	plan.Set = append(plan.Set, lorm.ColumnValue{Column: "balance", Value: m.Balance})
+	plan.Where = append(plan.Where, lorm.ColumnValue{
+		Column: "id",
+		Value:  m.ID,
+	})
+	plan.Set = append(plan.Set, lorm.ColumnValue{
+		Column: "owner",
+		Value:  m.Owner,
+	})
+	plan.Set = append(plan.Set, lorm.ColumnValue{
+		Column: "balance",
+		Value:  m.Balance,
+	})
 	return plan, nil
 }
 
@@ -153,11 +160,11 @@ func (f *Account_Fields) All() []string {
 	}
 }
 
-const _lorm_file_model_5b017786_raw = `{"Path":"model.go","LormImportAlias":"lorm","Package":"main","Imports":[{"Path":"\"github.com/yvvlee/lorm\"","Alias":""}],"Structs":[{"Name":"Account","TableName":"accounts","Fields":[{"Name":"ID","FullName":"ID","DBField":"id","Type":"int64","Flag":3},{"Name":"Owner","FullName":"Owner","DBField":"owner","Type":"string","Flag":0},{"Name":"Balance","FullName":"Balance","DBField":"balance","Type":"int64","Flag":0}],"PrimaryKeys":["id"]}]}`
+const _lorm_file_model_5b017786_raw = "{\"Path\":\"model.go\",\"LormImportAlias\":\"lorm\",\"Package\":\"main\",\"Imports\":[{\"Path\":\"\\\"github.com/yvvlee/lorm\\\"\",\"Alias\":\"\"}],\"Structs\":[{\"Name\":\"Account\",\"TableName\":\"accounts\",\"Fields\":[{\"Name\":\"ID\",\"FullName\":\"ID\",\"DBField\":\"id\",\"Type\":\"int64\",\"Flag\":3},{\"Name\":\"Owner\",\"FullName\":\"Owner\",\"DBField\":\"owner\",\"Type\":\"string\",\"Flag\":0},{\"Name\":\"Balance\",\"FullName\":\"Balance\",\"DBField\":\"balance\",\"Type\":\"int64\",\"Flag\":0}],\"PrimaryKeys\":[\"id\"]}]}"
 
 var _lorm_file_model_5b017786_model_descriptor_map = func() map[string]*lorm.ModelDescriptor {
 	var file lorm.FileDescriptor
-	_ = json.Unmarshal([]byte(_lorm_file_model_5b017786_raw), &file)
+	_ = lorm.JSONUnmarshal([]byte(_lorm_file_model_5b017786_raw), &file)
 	m := make(map[string]*lorm.ModelDescriptor, len(file.Structs))
 	for _, s := range file.Structs {
 		m[s.Name] = s

@@ -753,40 +753,40 @@ LORM's `lorm.Repository[T]` encapsulates common single-table operations (`Get`, 
 package repository
 
 import (
-	"context"
-	"github.com/yvvlee/lorm"
-	"github.com/yvvlee/lorm/builder"
-	"yourproject/model"
+  "context"
+  "github.com/yvvlee/lorm"
+  "github.com/yvvlee/lorm/builder"
+  "yourproject/model"
 )
 
 // 1. Define clean interface for the domain layer
 type UserRepository interface {
-	Get(ctx context.Context, id any) (*model.User, error)
-	Insert(ctx context.Context, user *model.User) (int64, error)
-	Update(ctx context.Context, user *model.User) (int64, error)
-	FindAdults(ctx context.Context, page, size uint64) ([]*model.User, uint64, error)
+  Get(ctx context.Context, id any) (*model.User, error)
+  Insert(ctx context.Context, user *model.User) (int64, error)
+  Update(ctx context.Context, user *model.User) (int64, error)
+  FindAdults(ctx context.Context, page, size uint64) ([]*model.User, uint64, error)
 }
 
 // 2. Concrete implementation embedding generic repository
 type UserRepositoryImpl struct {
-	*lorm.Repository[*model.User]
+  *lorm.Repository[*model.User]
 }
 
 var _ UserRepository = (*UserRepositoryImpl)(nil)
 
 func NewUserRepository(engine *lorm.Engine) *UserRepositoryImpl {
-	return &UserRepositoryImpl{
-		Repository: engine.Repository[*model.User](),
-	}
+  return &UserRepositoryImpl{
+    Repository: engine.Repository[*model.User](),
+  }
 }
 
 // 3. Implement custom query methods
 func (r *UserRepositoryImpl) FindAdults(ctx context.Context, page, size uint64) ([]*model.User, uint64, error) {
-	var u model.User
-	return r.Engine.Query[*model.User]().
-		Where(builder.Gte(u.LormCols().Age(), 18)).
-		Desc(u.LormCols().ID()).
-		Page(ctx, page, size)
+  var u model.User
+  return r.Engine().Query[*model.User]().
+    Where(builder.Gte(u.LormCols().Age(), 18)).
+    Desc(u.LormCols().ID()).
+    Page(ctx, page, size)
 }
 ```
 
@@ -923,3 +923,16 @@ func (s *StringSlice) Scan(src any) error {
 ## Using an existing connection pool
 
 Use `lorm.NewEngineWithDB(ctx, db, driverName, options...)` to wrap an existing `*sql.DB`. A nil pool returns an error. This constructor does not ping; SQLite initialization queries its version to detect dialect capabilities. Failure leaves the supplied pool open. On success, `Engine.Close()` closes the shared pool. `Engine.DB()` returns the same pool for access to Stats and other pool operations.
+
+
+### Configuration and SQL boundaries
+
+Explicit zero values in `WithMaxOpenConns`, `WithConnMaxLifetime`, and `WithConnMaxIdleTime` clear existing pool limits. Omitted options preserve the pool settings. Nil options return an indexed error. `WithIgnoreStrategy` overrides the dialect default; repeated `Ignore()` calls are idempotent.
+
+Construct repositories through the Engine factory and access their engine through `Engine()`. Repository zero values are not usable. `Eq` and `NotEq` parenthesize SELECT subqueries. Required empty SQL fragments return rendering errors; `Where(nil)` remains optional. INSERT rows must have consistent widths matching any explicit column list. Without a column list, empty `Values()` retains MySQL's empty-row syntax.
+
+### Generator file handling
+
+Recursive discovery skips vendor, testdata, dot-prefixed and underscore-prefixed directories; explicit paths remain supported. Other generators' Go files can supply models. Lorm outputs are excluded by their header or the configured suffix.
+
+Output files stay next to their sources. Metadata records only the source filename, independent of the invocation directory. Suffixes cannot contain path separators. All targets are checked before writing; handwritten files are rejected. Identical output preserves modification times, and changed files are replaced using a temporary file in the same directory. Removed model declarations produce a stale-output warning, without automatic deletion.

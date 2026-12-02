@@ -90,7 +90,7 @@ type User struct {
 	lorm.UnimplementedTable `+"`lorm:\"users\"`"+`
 	ID int `+"`lorm:\"id,primary_key,auto_increment\"`"+`
 	Name string `+"`lorm:\"name\"`"+`
-	Version *int64 `+"`lorm:\"version,version\"`"+`
+	Version *int64 `+"`lorm:\"column:version,version\"`"+`
 	*base.AuditFields `+"`lorm:\"audit_\"`"+`
 }
 `)

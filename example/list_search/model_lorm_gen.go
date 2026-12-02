@@ -113,11 +113,26 @@ func (m *Product) LormBeforeUpdate(now lorm.HookTime) (lorm.UpdatePlan, error) {
 		Increment: make([]string, 0, 1),
 	}
 	plan.PrimaryKeyCount++
-	plan.Where = append(plan.Where, lorm.ColumnValue{Column: "id", Value: m.ID})
-	plan.Set = append(plan.Set, lorm.ColumnValue{Column: "name", Value: m.Name})
-	plan.Set = append(plan.Set, lorm.ColumnValue{Column: "category", Value: m.Category})
-	plan.Set = append(plan.Set, lorm.ColumnValue{Column: "price", Value: m.Price})
-	plan.Set = append(plan.Set, lorm.ColumnValue{Column: "active", Value: m.Active})
+	plan.Where = append(plan.Where, lorm.ColumnValue{
+		Column: "id",
+		Value:  m.ID,
+	})
+	plan.Set = append(plan.Set, lorm.ColumnValue{
+		Column: "name",
+		Value:  m.Name,
+	})
+	plan.Set = append(plan.Set, lorm.ColumnValue{
+		Column: "category",
+		Value:  m.Category,
+	})
+	plan.Set = append(plan.Set, lorm.ColumnValue{
+		Column: "price",
+		Value:  m.Price,
+	})
+	plan.Set = append(plan.Set, lorm.ColumnValue{
+		Column: "active",
+		Value:  m.Active,
+	})
 	return plan, nil
 }
 
@@ -183,7 +198,7 @@ func (f *Product_Fields) All() []string {
 	}
 }
 
-const _lorm_file_model_5b017786_raw = `{"Path":"model.go","LormImportAlias":"lorm","Package":"main","Imports":[{"Path":"\"github.com/yvvlee/lorm\"","Alias":""}],"Structs":[{"Name":"Product","TableName":"products","Fields":[{"Name":"ID","FullName":"ID","DBField":"id","Type":"int64","Flag":3},{"Name":"Name","FullName":"Name","DBField":"name","Type":"string","Flag":0},{"Name":"Category","FullName":"Category","DBField":"category","Type":"string","Flag":0},{"Name":"Price","FullName":"Price","DBField":"price","Type":"int64","Flag":0},{"Name":"Active","FullName":"Active","DBField":"active","Type":"bool","Flag":0}],"PrimaryKeys":["id"]}]}`
+const _lorm_file_model_5b017786_raw = "{\"Path\":\"model.go\",\"LormImportAlias\":\"lorm\",\"Package\":\"main\",\"Imports\":[{\"Path\":\"\\\"github.com/yvvlee/lorm\\\"\",\"Alias\":\"\"}],\"Structs\":[{\"Name\":\"Product\",\"TableName\":\"products\",\"Fields\":[{\"Name\":\"ID\",\"FullName\":\"ID\",\"DBField\":\"id\",\"Type\":\"int64\",\"Flag\":3},{\"Name\":\"Name\",\"FullName\":\"Name\",\"DBField\":\"name\",\"Type\":\"string\",\"Flag\":0},{\"Name\":\"Category\",\"FullName\":\"Category\",\"DBField\":\"category\",\"Type\":\"string\",\"Flag\":0},{\"Name\":\"Price\",\"FullName\":\"Price\",\"DBField\":\"price\",\"Type\":\"int64\",\"Flag\":0},{\"Name\":\"Active\",\"FullName\":\"Active\",\"DBField\":\"active\",\"Type\":\"bool\",\"Flag\":0}],\"PrimaryKeys\":[\"id\"]}]}"
 
 var _lorm_file_model_5b017786_model_descriptor_map = func() map[string]*lorm.ModelDescriptor {
 	var file lorm.FileDescriptor

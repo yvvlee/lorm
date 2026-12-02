@@ -220,7 +220,7 @@ func TestAnyDollarPlaceholders(t *testing.T) {
 
 	sql, err = Dollar.ReplacePlaceholders(sql)
 	assert.NoError(t, err)
-	assert.Equal(t, "SELECT * FROM users WHERE id = ANY($1) AND active = $2", sql)
+	assert.Equal(t, "SELECT * FROM users WHERE (id = ANY($1)) AND (active = $2)", sql)
 }
 
 func TestEqBytesToSql(t *testing.T) {
@@ -405,7 +405,7 @@ func TestSqlLtOrder(t *testing.T) {
 	sql, args, err := b.ToSql()
 	assert.NoError(t, err)
 
-	expectedSql := "(a < ? AND b < ? AND c < ?)"
+	expectedSql := "((a < ?) AND (b < ?) AND (c < ?))"
 	assert.Equal(t, expectedSql, sql)
 
 	expectedArgs := []any{1, 2, 3}
@@ -452,7 +452,7 @@ func TestExprRecursion(t *testing.T) {
 		sql, args, err := b.ToSql()
 		assert.NoError(t, err)
 
-		expectedSql := "JOIN t1 ON (id = ? AND NOT c1 AND ? @@ ?)"
+		expectedSql := "JOIN t1 ON ((id = ?) AND (NOT c1) AND (? @@ ?))"
 		assert.Equal(t, expectedSql, sql)
 
 		expectedArgs := []any{1, "x", "y"}

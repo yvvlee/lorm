@@ -3,6 +3,7 @@ package lorm
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"time"
 
 	"github.com/yvvlee/lorm/builder"
@@ -41,8 +42,6 @@ type DialectConfig struct {
 type Config struct {
 	// driverName is the name of the database driver (e.g. "mysql", "postgres", etc.)
 	driverName string
-	// dsn is the data source name or connection string used to connect to the database
-	dsn string
 	// Dialect holds SQL dialect behavior for generated statements.
 	Dialect DialectConfig
 	// logger is the logger instance used for logging database operations
@@ -58,20 +57,22 @@ type Config struct {
 	// connMaxLifetime is the maximum amount of time a connection may be reused
 	connMaxLifetime time.Duration
 	// connMaxIdleTime is the maximum amount of time a connection may be idle
-	connMaxIdleTime time.Duration
+	connMaxIdleTime    time.Duration
+	maxOpenConnsSet    bool
+	connMaxLifetimeSet bool
+	connMaxIdleTimeSet bool
 }
 
 // Option mutates Config during engine construction.
 type Option func(*Config)
 
-func newConfig(ctx context.Context, db *sql.DB, driverName, dsn string, options []Option) (*Config, error) {
+func newConfig(ctx context.Context, db *sql.DB, driverName string, options []Option) (*Config, error) {
 	dialect, err := detectDialectConfig(ctx, db, driverName)
 	if err != nil {
 		return nil, err
 	}
 	config := &Config{
 		driverName: driverName,
-		dsn:        dsn,
 		Dialect:    dialect,
 		logger:     defaultLogger,
 	}
@@ -143,6 +144,7 @@ func WithMaxIdleConns(maxIdleConns int) Option {
 func WithMaxOpenConns(maxOpenConns int) Option {
 	return func(c *Config) {
 		c.maxOpenConns = maxOpenConns
+		c.maxOpenConnsSet = true
 	}
 }
 
@@ -150,6 +152,7 @@ func WithMaxOpenConns(maxOpenConns int) Option {
 func WithConnMaxLifetime(connMaxLifetime time.Duration) Option {
 	return func(c *Config) {
 		c.connMaxLifetime = connMaxLifetime
+		c.connMaxLifetimeSet = true
 	}
 }
 
@@ -157,6 +160,7 @@ func WithConnMaxLifetime(connMaxLifetime time.Duration) Option {
 func WithConnMaxIdleTime(connMaxIdleTime time.Duration) Option {
 	return func(c *Config) {
 		c.connMaxIdleTime = connMaxIdleTime
+		c.connMaxIdleTimeSet = true
 	}
 }
 
@@ -173,4 +177,21 @@ func WithLogSQLArgs(enabled bool) Option {
 	return func(c *Config) {
 		c.logSQLArgs = enabled
 	}
+}
+
+// WithIgnoreStrategy overrides the insert-ignore syntax.
+// Parameters: strategy selects the dialect syntax.
+// Returns: an engine option.
+// Throws: none.
+func WithIgnoreStrategy(strategy IgnoreStrategy) Option {
+	return func(c *Config) { c.Dialect.IgnoreStrategy = strategy }
+}
+
+func validateOptions(options []Option) error {
+	for i, option := range options {
+		if option == nil {
+			return fmt.Errorf("lorm: option at index %d is nil", i)
+		}
+	}
+	return nil
 }

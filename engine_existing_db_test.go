@@ -57,7 +57,7 @@ func TestSQLLogFieldsCapacityAndValues(t *testing.T) {
 			logSQLArgs: true,
 		},
 	}
-	ctx := context.WithValue(context.Background(), sessionIDKey{}, "session")
+	ctx := context.WithValue(context.Background(), sessionIDKey{engine: engine}, "session")
 	failure := errors.New("query failed")
 	for _, count := range []int{0, 1000} {
 		args := make([]any, count)

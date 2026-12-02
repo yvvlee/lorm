@@ -39,8 +39,8 @@ type Inner struct {
  ID int64 `+"`lorm:\"id,primary_key,auto_increment\"`"+`
  Name string
  Data []string `+"`lorm:\"data,json\"`"+`
- Updated time.Time `+"`lorm:\"updated,updated\"`"+`
- Version int64 `+"`lorm:\"version,version\"`"+`
+ Updated time.Time `+"`lorm:\"column:updated,updated\"`"+`
+ Version int64 `+"`lorm:\"column:version,version\"`"+`
  privateVersion int8 `+"`lorm:\"version\"`"+`
 }
 `)

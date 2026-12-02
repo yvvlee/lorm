@@ -23,7 +23,7 @@ func TestEscapePredicateNestedSqlizers(t *testing.T) {
 
 	sql, args, err := escaped.(builder.Sqlizer).ToSql()
 	require.NoError(t, err)
-	assert.Equal(t, "(`group` = ? AND (`id` <> ? OR `name` IS NULL))", sql)
+	assert.Equal(t, "((`group` = ?) AND (((`id` <> ?) OR (`name` IS NULL))))", sql)
 	assert.Equal(t, []any{"staff", 7}, args)
 }
 

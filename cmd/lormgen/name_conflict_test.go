@@ -106,7 +106,7 @@ type PlainTable struct {
 	_, err = g.generateFile(info)
 	require.NoError(t, err)
 	cmd := exec.Command("go", "test", "-mod=mod", "./...")
-	cmd.Dir = filepath.Dir(info.Path)
+	cmd.Dir = filepath.Dir(info.SourcePath)
 	output, err := cmd.CombinedOutput()
 	require.NoError(t, err, "%s", output)
 }

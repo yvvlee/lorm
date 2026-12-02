@@ -85,6 +85,9 @@ func (b *SelectBuilder) Clone() *SelectBuilder {
 
 // ToSql renders the SELECT statement and its bound arguments.
 func (b *SelectBuilder) ToSql() (sqlStr string, args []any, err error) {
+	if err = validateSQLNames(b.options, b.groupBys); err != nil {
+		return
+	}
 	if len(b.columns) == 0 && b.preparedProjection == nil {
 		err = fmt.Errorf("select statements must have at least one result column")
 		return
@@ -207,8 +210,10 @@ func (b *SelectBuilder) ToSql() (sqlStr string, args []any, err error) {
 // guarantee that it contains only column references, with no aggregate expressions.
 func (b *SelectBuilder) ToExistBuilder(columnsOnly bool) *SelectBuilder {
 	sub := b.Clone()
+	sub.lockParts = nil
 	if columnsOnly && len(b.options) == 0 && len(b.groupBys) == 0 && len(b.havingParts) == 0 && len(b.suffixes) == 0 {
 		sub.Select("1")
+		sub.orderByParts = nil
 		if sub.limit != "0" {
 			sub.Limit(1)
 		}
@@ -221,7 +226,18 @@ func (b *SelectBuilder) ToExistBuilder(columnsOnly bool) *SelectBuilder {
 }
 
 // ToCountBuilder rewrites the query into a COUNT query while preserving filters and joins.
-func (b *SelectBuilder) ToCountBuilder() *SelectBuilder {
+func (b *SelectBuilder) ToCountBuilder(forceSubquery ...bool) *SelectBuilder {
+	if len(forceSubquery) > 0 && forceSubquery[0] {
+		sub := b.Clone()
+		sub.orderByParts = nil
+		sub.limit = ""
+		sub.offset = ""
+		sub.lockParts = nil
+		result := Select("COUNT(1)").FromSelect(sub, "lorm_count")
+		result.withParts, sub.withParts = sub.withParts, nil
+		result.prefixes, sub.prefixes = sub.prefixes, nil
+		return result
+	}
 	hasDistinct := hasOption(b.options, "DISTINCT")
 
 	if len(b.groupBys) == 0 && len(b.havingParts) == 0 && !hasDistinct {
@@ -316,9 +332,9 @@ func (b *SelectBuilder) SelectPrepared(projection *PreparedProjection) *SelectBu
 // GetColumns returns the configured result columns.
 func (b *SelectBuilder) GetColumns() []Sqlizer {
 	if b.preparedProjection != nil {
-		return b.preparedProjection.part[:]
+		return cloneSqlizers(b.preparedProjection.part[:])
 	}
-	return b.columns
+	return cloneSqlizers(b.columns)
 }
 
 // RemoveColumns remove all columns from query.
@@ -352,6 +368,10 @@ func (b *SelectBuilder) From(from string) *SelectBuilder {
 
 // FromSelect sets a subquery into the FROM clause of the query.
 func (b *SelectBuilder) FromSelect(from *SelectBuilder, alias string) *SelectBuilder {
+	if from == nil {
+		b.from = Alias(nil, alias)
+		return b
+	}
 	b.from = Alias(from, alias)
 	return b
 }

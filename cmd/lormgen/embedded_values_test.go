@@ -41,7 +41,7 @@ type Key struct { ID int64 `+"`lorm:\"id,primary_key\"`"+` }
 type EmbeddedKey struct { lorm.UnimplementedTable; *Key; Name string }
 type VersionFields struct {
  Revision int64 `+"`lorm:\"revision,version\"`"+`
- Updated time.Time `+"`lorm:\"updated,updated\"`"+`
+ Updated time.Time `+"`lorm:\"column:updated,updated\"`"+`
 }
 type Versioned struct { lorm.UnimplementedTable; ID int64 `+"`lorm:\"id,primary_key\"`"+`; *VersionFields; Name string }
 type PointerVersionFields struct { Revision *int64 `+"`lorm:\"revision,version\"`"+` }
@@ -51,7 +51,7 @@ type PointerVersion struct { lorm.UnimplementedTable; ID int64 `+"`lorm:\"id,pri
 	g := NewGenerator(new(names.SnakeMapper), new(names.SnakeMapper), "lorm", "")
 	_, err = g.generateFile(info)
 	require.NoError(t, err)
-	writeFile(t, filepath.Join(filepath.Dir(info.Path), "model_test.go"), `package validation
+	writeFile(t, filepath.Join(filepath.Dir(info.SourcePath), "model_test.go"), `package validation
 import (
  "context"
  "database/sql"
@@ -144,7 +144,7 @@ func TestEmbeddedPrimaryKeyAndVersion(t *testing.T) {
 }
 `)
 	cmd := exec.Command("go", "test", "-mod=mod", "./...")
-	cmd.Dir = filepath.Dir(info.Path)
+	cmd.Dir = filepath.Dir(info.SourcePath)
 	output, err := cmd.CombinedOutput()
 	require.NoError(t, err, "%s", output)
 }

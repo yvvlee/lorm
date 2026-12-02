@@ -19,7 +19,7 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
 
     {{if ne $struct.TableName ""}}
         func (m *{{$struct.Name}}) TableName() string {
-            return "{{$struct.TableName}}"
+            return {{quote $struct.TableName}}
         }
     {{end}}
 
@@ -30,7 +30,7 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
     func (m *{{$struct.Name}}) LormFieldPtr(name string) any {
         switch name {
             {{- range $struct.Fields}}
-            case "{{.DBField}}":
+            case {{quote .DBField}}:
                 {{- range .EnsureFields }}
                 if m.{{.EnsureFullName}} == nil {
                     m.{{.EnsureFullName}} = new({{.EnsureType}})
@@ -67,7 +67,7 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
     func (m *{{$struct.Name}}) LormFieldValue(name string) any {
         switch name {
             {{- range $struct.Fields}}
-            case "{{.DBField}}":
+            case {{quote .DBField}}:
                 {{- range .EnsureFields }}
                 if m.{{.EnsureFullName}} == nil {
                     m.{{.EnsureFullName}} = new({{.EnsureType}})
@@ -93,7 +93,7 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
     {{if $struct.NeedsBeforeInsertHook}}
     var {{$.RawVarPrefix}}_{{$struct.Name}}_insert_columns = []string{
         {{- range $struct.Fields }}
-        "{{.DBField}}",
+        {{quote .DBField}},
         {{- end }}
     }
 
@@ -101,7 +101,7 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
     var {{$.RawVarPrefix}}_{{$struct.Name}}_insert_columns_without_auto_increment = []string{
         {{- range $struct.Fields }}
             {{- if not (.IsAutoIncrement) }}
-        "{{.DBField}}",
+        {{quote .DBField}},
             {{- end }}
         {{- end }}
     }
@@ -169,7 +169,7 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
         {{- if $struct.NeedsAfterInsertHook }}
             {{- range $struct.Fields }}
                 {{- if .IsAutoIncrement }}
-        plan.AutoIncrementColumn = "{{.DBField}}"
+        plan.AutoIncrementColumn = {{quote .DBField}}
                     {{- if .Pointer }}
         plan.AutoIncrementZero = m.{{.FullName}} == nil || *m.{{.FullName}} == 0
                     {{- else }}
@@ -191,6 +191,12 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
         if !plan.AutoIncrementZero {
                 {{- if .IsJSON }}
             plan.Values = append(plan.Values, {{$.LormImportAlias}}.NewJSONFieldWrapper(&m.{{.FullName}}))
+                {{- else if .Pointer }}
+            if m.{{.FullName}} == nil {
+                plan.Values = append(plan.Values, nil)
+            } else {
+                plan.Values = append(plan.Values, m.{{.FullName}})
+            }
                 {{- else }}
             plan.Values = append(plan.Values, m.{{.FullName}})
                 {{- end }}
@@ -198,6 +204,12 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
             {{- else }}
                 {{- if .IsJSON }}
         plan.Values = append(plan.Values, {{$.LormImportAlias}}.NewJSONFieldWrapper(&m.{{.FullName}}))
+                {{- else if .Pointer }}
+        if m.{{.FullName}} == nil {
+            plan.Values = append(plan.Values, nil)
+        } else {
+            plan.Values = append(plan.Values, m.{{.FullName}})
+        }
                 {{- else }}
         plan.Values = append(plan.Values, m.{{.FullName}})
                 {{- end }}
@@ -215,9 +227,9 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
         {{- range $struct.Fields }}
             {{- if .IsAutoIncrement }}
                 {{- if or (eq .IntegerKind "int") (eq .IntegerKind "int8") (eq .IntegerKind "int16") (eq .IntegerKind "int32") (eq .IntegerKind "int64") }}
-        value, err := {{$.LormImportAlias}}.ConvertGeneratedSignedID[{{.IntegerKind}}](result.GeneratedID, {{.IntegerBits}}, "{{$struct.Name}}.{{.FullName}}")
+        value, err := {{$.LormImportAlias}}.ConvertGeneratedSignedID[{{.IntegerKind}}](result.GeneratedID, {{.IntegerBits}}, {{quote (printf "%s.%s" $struct.Name .FullName)}})
                 {{- else }}
-        value, err := {{$.LormImportAlias}}.ConvertGeneratedUnsignedID[{{.IntegerKind}}](result.GeneratedID, {{.IntegerBits}}, "{{$struct.Name}}.{{.FullName}}")
+        value, err := {{$.LormImportAlias}}.ConvertGeneratedUnsignedID[{{.IntegerKind}}](result.GeneratedID, {{.IntegerBits}}, {{quote (printf "%s.%s" $struct.Name .FullName)}})
                 {{- end }}
         if err != nil {
             return err
@@ -258,34 +270,85 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
             {{- if .IsPrimaryKey }}
         plan.PrimaryKeyCount++
                 {{- if .IsJSON }}
-        plan.Where = append(plan.Where, {{$.LormImportAlias}}.ColumnValue{Column: "{{.DBField}}", Value: {{$.LormImportAlias}}.NewJSONFieldWrapper(&m.{{.FullName}})})
+        plan.Where = append(plan.Where, {{$.LormImportAlias}}.ColumnValue{
+            Column: {{quote .DBField}},
+            Value: {{$.LormImportAlias}}.NewJSONFieldWrapper(&m.{{.FullName}}),
+        })
+                {{- else if .Pointer }}
+        if m.{{.FullName}} == nil {
+            plan.Where = append(plan.Where, {{$.LormImportAlias}}.ColumnValue{
+            Column: {{quote .DBField}},
+            Value: nil,
+        })
+        } else {
+            plan.Where = append(plan.Where, {{$.LormImportAlias}}.ColumnValue{
+            Column: {{quote .DBField}},
+            Value: m.{{.FullName}},
+        })
+        }
                 {{- else }}
-        plan.Where = append(plan.Where, {{$.LormImportAlias}}.ColumnValue{Column: "{{.DBField}}", Value: m.{{.FullName}}})
+        plan.Where = append(plan.Where, {{$.LormImportAlias}}.ColumnValue{
+            Column: {{quote .DBField}},
+            Value: m.{{.FullName}},
+        })
                 {{- end }}
             {{- else if .IsVersion }}
                 {{- if .Pointer }}
         if m.{{.FullName}} == nil {
-            return plan, {{$.LormImportAlias}}.NilVersionError("{{$struct.Name}}", "{{.FullName}}")
+            return plan, {{$.LormImportAlias}}.NilVersionError({{quote $struct.Name}}, {{quote .FullName}})
         }
                 {{- end }}
-        plan.Where = append(plan.Where, {{$.LormImportAlias}}.ColumnValue{Column: "{{.DBField}}", Value: m.{{.FullName}}})
-        plan.Increment = append(plan.Increment, "{{.DBField}}")
+        plan.Where = append(plan.Where, {{$.LormImportAlias}}.ColumnValue{
+            Column: {{quote .DBField}},
+            Value: m.{{.FullName}},
+        })
+        plan.Increment = append(plan.Increment, {{quote .DBField}})
             {{- else if .IsCreated }}
             {{- else if .IsUpdated }}
                 {{- if eq .ManagedTimeKind "time" }}
-        plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue{Column: "{{.DBField}}", Value: now})
+        plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue{
+            Column: {{quote .DBField}},
+            Value: now,
+        })
                 {{- else if eq .ManagedTimeKind "null_time" }}
-        plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue{Column: "{{.DBField}}", Value: {{$.LormImportAlias}}.ManagedNullTime(now)})
+        plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue{
+            Column: {{quote .DBField}},
+            Value: {{$.LormImportAlias}}.ManagedNullTime(now),
+        })
                 {{- else if eq .ManagedTimeKind "string" }}
-        plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue{Column: "{{.DBField}}", Value: {{$.LormImportAlias}}.ManagedTimeString(now)})
+        plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue{
+            Column: {{quote .DBField}},
+            Value: {{$.LormImportAlias}}.ManagedTimeString(now),
+        })
                 {{- else }}
-        plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue{Column: "{{.DBField}}", Value: {{.ManagedTimeKind}}(now.Unix())})
+        plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue{
+            Column: {{quote .DBField}},
+            Value: {{.ManagedTimeKind}}(now.Unix()),
+        })
                 {{- end }}
             {{- else }}
                 {{- if .IsJSON }}
-        plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue{Column: "{{.DBField}}", Value: {{$.LormImportAlias}}.NewJSONFieldWrapper(&m.{{.FullName}})})
+        plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue{
+            Column: {{quote .DBField}},
+            Value: {{$.LormImportAlias}}.NewJSONFieldWrapper(&m.{{.FullName}}),
+        })
+                {{- else if .Pointer }}
+        if m.{{.FullName}} == nil {
+            plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue{
+            Column: {{quote .DBField}},
+            Value: nil,
+        })
+        } else {
+            plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue{
+            Column: {{quote .DBField}},
+            Value: m.{{.FullName}},
+        })
+        }
                 {{- else }}
-        plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue{Column: "{{.DBField}}", Value: m.{{.FullName}}})
+        plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue{
+            Column: {{quote .DBField}},
+            Value: m.{{.FullName}},
+        })
                 {{- end }}
             {{- end }}
         {{- end }}
@@ -362,7 +425,7 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
     {{end}}
     {{end}}
 
-    var {{$.RawVarPrefix}}_{{$struct.Name}}_model_descriptor = {{$.RawVarPrefix}}_model_descriptor_map["{{$struct.Name}}"]
+    var {{$.RawVarPrefix}}_{{$struct.Name}}_model_descriptor = {{$.RawVarPrefix}}_model_descriptor_map[{{quote $struct.Name}}]
 
     func (m *{{$struct.Name}}) LormModelDescriptor() *{{$.LormImportAlias}}.ModelDescriptor {
         return {{$.RawVarPrefix}}_{{$struct.Name}}_model_descriptor
@@ -387,9 +450,9 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
     {{- range $struct.Fields }}
         func (f *{{$struct.Name}}_Fields){{.Name}}() string {
             if f.alias == "" {
-                return "{{.DBField}}"
+                return {{quote .DBField}}
             }
-            return f.alias + ".{{.DBField}}"
+            return f.alias + {{quote (printf ".%s" .DBField)}}
         }
     {{- end}}
 
@@ -403,7 +466,7 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
 
 {{- end}}
 
-const {{.RawVarPrefix}}_raw = `{{.JsonMarshal}}`
+const {{.RawVarPrefix}}_raw = {{quote .JsonMarshal}}
 
 {{/* Build one shared descriptor map per generated file so model methods can return metadata without reparsing JSON. */}}
 var {{.RawVarPrefix}}_model_descriptor_map = func() map[string]*{{$.LormImportAlias}}.ModelDescriptor {

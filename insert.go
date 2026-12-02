@@ -38,6 +38,7 @@ type InsertStmt[T Table] struct {
 	err               error
 	requireIDBackfill bool
 	batchSize         int
+	ignore            bool
 }
 
 func (s *InsertStmt[T]) reset() {
@@ -46,6 +47,7 @@ func (s *InsertStmt[T]) reset() {
 	s.err = nil
 	s.requireIDBackfill = false
 	s.batchSize = 0
+	s.ignore = false
 }
 
 // Clone returns a copy of the statement state. Terminal methods still reset
@@ -58,6 +60,7 @@ func (s *InsertStmt[T]) Clone() *InsertStmt[T] {
 		err:               s.err,
 		requireIDBackfill: s.requireIDBackfill,
 		batchSize:         s.batchSize,
+		ignore:            s.ignore,
 	}
 }
 
@@ -87,6 +90,10 @@ func (s *InsertStmt[T]) BatchSize(size int) *InsertStmt[T] {
 
 // Ignore enables the dialect's native conflict-ignore behavior.
 func (s *InsertStmt[T]) Ignore() *InsertStmt[T] {
+	if s.ignore {
+		return s
+	}
+	s.ignore = true
 	switch s.engine.IgnoreStrategy() {
 	case IgnoreConflictSuffix:
 		s.builder.Suffix("ON CONFLICT DO NOTHING")

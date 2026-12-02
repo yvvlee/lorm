@@ -166,7 +166,7 @@ func TestUpdateBuilderCloneDoesNotMutateSourceBuilder(t *testing.T) {
 
 	cloneSQL, cloneArgs, err := clone.ToSql()
 	assert.NoError(t, err)
-	assert.Equal(t, "UPDATE users SET name = ?, status = ? WHERE id = ? AND tenant_id = ?", cloneSQL)
+	assert.Equal(t, "UPDATE users SET name = ?, status = ? WHERE (id = ?) AND (tenant_id = ?)", cloneSQL)
 	assert.Equal(t, []any{"Alice", "active", 1, 2}, cloneArgs)
 
 	sql, args, err := b.ToSql()

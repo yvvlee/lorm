@@ -9,29 +9,41 @@ import (
 )
 
 // Repository provides common CRUD helpers for writable table T.
+// Construct it with Engine.Repository; the zero value is not usable.
 type Repository[T Table] struct {
-	Engine          *Engine
+	engine          *Engine
 	primaryKey      string
 	primaryKeyCount int
 }
 
 // Repository creates common CRUD helpers for pointer table P.
 func (e *Engine) Repository[P TablePointer[M], M any]() *Repository[P] {
-	var model P
+	r := &Repository[P]{engine: e}
+	if err := r.init(); err != nil {
+		panic(err)
+	}
+	return r
+}
+
+func (r *Repository[T]) init() error {
+	var model T
 	descriptor := model.LormModelDescriptor()
 	if descriptor == nil {
-		panic("lorm.Engine.Repository() model descriptor is nil")
+		return errors.New("lorm.Engine.Repository() model descriptor is nil")
 	}
-	primaryKeyCount := len(descriptor.PrimaryKeys)
-	var primaryKey string
-	if primaryKeyCount == 1 {
-		primaryKey = descriptor.PrimaryKeys[0]
+	r.primaryKeyCount = len(descriptor.PrimaryKeys)
+	if r.primaryKeyCount == 1 {
+		r.primaryKey = descriptor.PrimaryKeys[0]
 	}
-	return &Repository[P]{
-		Engine:          e,
-		primaryKey:      primaryKey,
-		primaryKeyCount: primaryKeyCount,
-	}
+	return nil
+}
+
+// Engine exposes the pool owner for custom repository queries.
+// Parameters: none.
+// Returns: the engine supplied by Engine.Repository.
+// Throws: none.
+func (r *Repository[T]) Engine() *Engine {
+	return r.engine
 }
 
 // Get loads a row by its single-column primary key.
@@ -45,7 +57,7 @@ func (r *Repository[T]) Get(ctx context.Context, id any) (T, error) {
 
 // GetByField loads the first row matching field = value.
 func (r *Repository[T]) GetByField(ctx context.Context, field string, value any) (T, error) {
-	model, _, err := newSelectStmt[T](r.Engine).
+	model, _, err := newSelectStmt[T](r.engine).
 		Where(builder.Eq{field: value}).
 		Get(ctx)
 	return model, err
@@ -63,13 +75,13 @@ func (r *Repository[T]) Lock(ctx context.Context, id any) (T, error) {
 // LockByField loads the first row matching field = value and locks it for update.
 func (r *Repository[T]) LockByField(ctx context.Context, field string, value any) (T, error) {
 	var t T
-	if !r.Engine.SupportsForUpdate() {
-		return t, fmt.Errorf("lorm.Repository.LockByField() does not support FOR UPDATE for driver %q", r.Engine.DriverName())
+	if !r.engine.SupportsForUpdate() {
+		return t, fmt.Errorf("lorm.Repository.LockByField() does not support FOR UPDATE for driver %q", r.engine.DriverName())
 	}
-	if !r.Engine.isTransactionSession(ctx) {
+	if !r.engine.isTransactionSession(ctx) {
 		return t, errors.New("lorm.Repository.LockByField() requires a transaction session")
 	}
-	model, _, err := newSelectStmt[T](r.Engine).
+	model, _, err := newSelectStmt[T](r.engine).
 		Where(builder.Eq{field: value}).
 		Suffix("FOR UPDATE").
 		Get(ctx)
@@ -86,7 +98,7 @@ func (r *Repository[T]) Exist(ctx context.Context, id any) (bool, error) {
 
 // ExistByField reports whether any row matches field = value.
 func (r *Repository[T]) ExistByField(ctx context.Context, field string, value any) (bool, error) {
-	return newSelectStmt[T](r.Engine).
+	return newSelectStmt[T](r.engine).
 		Where(builder.Eq{field: value}).
 		Exist(ctx)
 }
@@ -96,12 +108,12 @@ func (r *Repository[T]) Update(ctx context.Context, model T) (rowsAffected int64
 	if r.primaryKeyCount == 0 {
 		return 0, errors.New("lorm.Repository.Update() requires tables with at least one primary key")
 	}
-	return newUpdateStmt[T](r.Engine).SetModel(model).Exec(ctx)
+	return newUpdateStmt[T](r.engine).SetModel(model).Exec(ctx)
 }
 
 // UpdateMap updates the row identified by id with the provided column values.
 func (r *Repository[T]) UpdateMap(ctx context.Context, id any, data map[string]any) (rowsAffected int64, err error) {
-	return newUpdateStmt[T](r.Engine).
+	return newUpdateStmt[T](r.engine).
 		ID(id).
 		SetMap(data).
 		Exec(ctx)
@@ -109,22 +121,22 @@ func (r *Repository[T]) UpdateMap(ctx context.Context, id any, data map[string]a
 
 // Insert inserts a model.
 func (r *Repository[T]) Insert(ctx context.Context, model T) (rowsAffected int64, err error) {
-	return newInsertStmt[T](r.Engine).AddModel(model).Exec(ctx)
+	return newInsertStmt[T](r.engine).AddModel(model).Exec(ctx)
 }
 
 // InsertAll inserts models in one batch.
 func (r *Repository[T]) InsertAll(ctx context.Context, models []T) (rowsAffected int64, err error) {
-	return newInsertStmt[T](r.Engine).AddModels(models...).Exec(ctx)
+	return newInsertStmt[T](r.engine).AddModels(models...).Exec(ctx)
 }
 
 // InsertIgnore inserts a model while ignoring duplicate conflicts when supported.
 func (r *Repository[T]) InsertIgnore(ctx context.Context, model T) (rowsAffected int64, err error) {
-	return newInsertStmt[T](r.Engine).Ignore().AddModel(model).Exec(ctx)
+	return newInsertStmt[T](r.engine).Ignore().AddModel(model).Exec(ctx)
 }
 
 // InsertIgnoreAll inserts models while ignoring duplicate conflicts when supported.
 func (r *Repository[T]) InsertIgnoreAll(ctx context.Context, models []T) (rowsAffected int64, err error) {
-	return newInsertStmt[T](r.Engine).Ignore().AddModels(models...).Exec(ctx)
+	return newInsertStmt[T](r.engine).Ignore().AddModels(models...).Exec(ctx)
 }
 
 // Delete deletes a row by its single-column primary key.
@@ -137,7 +149,7 @@ func (r *Repository[T]) Delete(ctx context.Context, id any) (rowsAffected int64,
 
 // DeleteByField deletes rows matching field = value.
 func (r *Repository[T]) DeleteByField(ctx context.Context, field string, value any) (rowsAffected int64, err error) {
-	return r.Engine.Delete[T]().
+	return r.engine.Delete[T]().
 		Where(builder.Eq{field: value}).
 		Exec(ctx)
 }

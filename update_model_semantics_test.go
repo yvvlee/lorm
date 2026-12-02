@@ -69,7 +69,7 @@ func TestUpdateSetModelCoverage(t *testing.T) {
 	sql, args, err := stmt.builder.ToSql()
 	require.NoError(t, err)
 	require.Len(t, args, 4)
-	require.Equal(t, "UPDATE update_semantics_models SET name = ?, updated_at = ?, version = version+1 WHERE id = ? AND version = ?", sql)
+	require.Equal(t, "UPDATE update_semantics_models SET name = ?, updated_at = ?, version = version+1 WHERE (id = ?) AND (version = ?)", sql)
 	require.Equal(t, "published", args[0])
 	require.Equal(t, int64(7), args[2])
 	require.Equal(t, int64(3), args[3])

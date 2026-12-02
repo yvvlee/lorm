@@ -3,8 +3,6 @@
 package main
 
 import (
-	"encoding/json"
-
 	"github.com/yvvlee/lorm"
 )
 
@@ -137,12 +135,30 @@ func (m *Product) LormBeforeUpdate(now lorm.HookTime) (lorm.UpdatePlan, error) {
 		Increment: make([]string, 0, 1),
 	}
 	plan.PrimaryKeyCount++
-	plan.Where = append(plan.Where, lorm.ColumnValue{Column: "id", Value: m.ID})
-	plan.Set = append(plan.Set, lorm.ColumnValue{Column: "name", Value: m.Name})
-	plan.Set = append(plan.Set, lorm.ColumnValue{Column: "category", Value: m.Category})
-	plan.Set = append(plan.Set, lorm.ColumnValue{Column: "price", Value: m.Price})
-	plan.Set = append(plan.Set, lorm.ColumnValue{Column: "status", Value: m.Status})
-	plan.Set = append(plan.Set, lorm.ColumnValue{Column: "updated_at", Value: now})
+	plan.Where = append(plan.Where, lorm.ColumnValue{
+		Column: "id",
+		Value:  m.ID,
+	})
+	plan.Set = append(plan.Set, lorm.ColumnValue{
+		Column: "name",
+		Value:  m.Name,
+	})
+	plan.Set = append(plan.Set, lorm.ColumnValue{
+		Column: "category",
+		Value:  m.Category,
+	})
+	plan.Set = append(plan.Set, lorm.ColumnValue{
+		Column: "price",
+		Value:  m.Price,
+	})
+	plan.Set = append(plan.Set, lorm.ColumnValue{
+		Column: "status",
+		Value:  m.Status,
+	})
+	plan.Set = append(plan.Set, lorm.ColumnValue{
+		Column: "updated_at",
+		Value:  now,
+	})
 	return plan, nil
 }
 
@@ -231,11 +247,11 @@ func (f *Product_Fields) All() []string {
 	}
 }
 
-const _lorm_file_model_5b017786_raw = `{"Path":"model.go","LormImportAlias":"lorm","Package":"main","Imports":[{"Path":"\"time\"","Alias":""},{"Path":"\"github.com/yvvlee/lorm\"","Alias":""}],"Structs":[{"Name":"Product","TableName":"products","Fields":[{"Name":"ID","FullName":"ID","DBField":"id","Type":"int64","Flag":3},{"Name":"Name","FullName":"Name","DBField":"name","Type":"string","Flag":0},{"Name":"Category","FullName":"Category","DBField":"category","Type":"string","Flag":0},{"Name":"Price","FullName":"Price","DBField":"price","Type":"int64","Flag":0},{"Name":"Status","FullName":"Status","DBField":"status","Type":"string","Flag":0},{"Name":"CreatedAt","FullName":"CreatedAt","DBField":"created_at","Type":"time.Time","Flag":8},{"Name":"UpdatedAt","FullName":"UpdatedAt","DBField":"updated_at","Type":"time.Time","Flag":16}],"PrimaryKeys":["id"]}]}`
+const _lorm_file_model_5b017786_raw = "{\"Path\":\"model.go\",\"LormImportAlias\":\"lorm\",\"Package\":\"main\",\"Imports\":[{\"Path\":\"\\\"time\\\"\",\"Alias\":\"\"},{\"Path\":\"\\\"github.com/yvvlee/lorm\\\"\",\"Alias\":\"\"}],\"Structs\":[{\"Name\":\"Product\",\"TableName\":\"products\",\"Fields\":[{\"Name\":\"ID\",\"FullName\":\"ID\",\"DBField\":\"id\",\"Type\":\"int64\",\"Flag\":3},{\"Name\":\"Name\",\"FullName\":\"Name\",\"DBField\":\"name\",\"Type\":\"string\",\"Flag\":0},{\"Name\":\"Category\",\"FullName\":\"Category\",\"DBField\":\"category\",\"Type\":\"string\",\"Flag\":0},{\"Name\":\"Price\",\"FullName\":\"Price\",\"DBField\":\"price\",\"Type\":\"int64\",\"Flag\":0},{\"Name\":\"Status\",\"FullName\":\"Status\",\"DBField\":\"status\",\"Type\":\"string\",\"Flag\":0},{\"Name\":\"CreatedAt\",\"FullName\":\"CreatedAt\",\"DBField\":\"created_at\",\"Type\":\"time.Time\",\"Flag\":8},{\"Name\":\"UpdatedAt\",\"FullName\":\"UpdatedAt\",\"DBField\":\"updated_at\",\"Type\":\"time.Time\",\"Flag\":16}],\"PrimaryKeys\":[\"id\"]}]}"
 
 var _lorm_file_model_5b017786_model_descriptor_map = func() map[string]*lorm.ModelDescriptor {
 	var file lorm.FileDescriptor
-	_ = json.Unmarshal([]byte(_lorm_file_model_5b017786_raw), &file)
+	_ = lorm.JSONUnmarshal([]byte(_lorm_file_model_5b017786_raw), &file)
 	m := make(map[string]*lorm.ModelDescriptor, len(file.Structs))
 	for _, s := range file.Structs {
 		m[s.Name] = s

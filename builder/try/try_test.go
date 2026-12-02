@@ -78,7 +78,7 @@ func TestTimeRange(t *testing.T) {
 	c := TimeRange("created_at", &start, &end)
 	sql, args, err := c.ToSql()
 	assert.NoError(t, err)
-	assert.Equal(t, "(created_at >= ? AND created_at < ?)", sql)
+	assert.Equal(t, "((created_at >= ?) AND (created_at < ?))", sql)
 	assert.Equal(t, []any{start, end}, args)
 }
 
@@ -130,7 +130,7 @@ func TestLikes(t *testing.T) {
 	c := Likes("name", []string{"a", "b"})
 	sql, args, err := c.ToSql()
 	assert.NoError(t, err)
-	assert.Equal(t, "(name LIKE ? OR name LIKE ?)", sql)
+	assert.Equal(t, "((name LIKE ?) OR (name LIKE ?))", sql)
 	assert.Equal(t, []any{"%a%", "%b%"}, args)
 
 	c = Likes("name", []string{"a", "  ", "b"})
@@ -146,7 +146,7 @@ func TestMultiLike(t *testing.T) {
 	c := MultiLike([]string{"name", "desc"}, "foo")
 	sql, args, err := c.ToSql()
 	assert.NoError(t, err)
-	assert.Equal(t, "(name LIKE ? OR desc LIKE ?)", sql)
+	assert.Equal(t, "((name LIKE ?) OR (desc LIKE ?))", sql)
 	assert.Equal(t, []any{"%foo%", "%foo%"}, args)
 
 	c = MultiLike([]string{"name", "desc"}, "  ")
@@ -191,6 +191,15 @@ func TestLikesWhitespace(t *testing.T) {
 	condition := Likes("name", []string{" a ", " b\t"})
 	sql, args, err := condition.ToSql()
 	assert.NoError(t, err)
-	assert.Equal(t, "(name LIKE ? OR name LIKE ?)", sql)
+	assert.Equal(t, "((name LIKE ?) OR (name LIKE ?))", sql)
 	assert.Equal(t, []any{"%a%", "%b%"}, args)
+}
+
+func TestMultiLikeEmptyFields(t *testing.T) {
+	assert.Nil(t, MultiLike(nil, "foo"))
+	assert.Nil(t, MultiLike([]string{"", " \t"}, "foo"))
+	sql, args, err := MultiLike([]string{"", "name"}, "foo").ToSql()
+	assert.NoError(t, err)
+	assert.Equal(t, "(name LIKE ?)", sql)
+	assert.Equal(t, []any{"%foo%"}, args)
 }

@@ -158,7 +158,7 @@ func Alias(expr Sqlizer, alias string) Sqlizer {
 }
 
 func (e aliasExpr) ToSql() (sql string, args []any, err error) {
-	sql, args, err = e.expr.ToSql()
+	sql, args, err = requiredSQL(e.expr)
 	if err == nil {
 		sql = fmt.Sprintf("(%s) AS %s", sql, e.alias)
 	}
@@ -199,7 +199,11 @@ func (eq Eq) toSQL(useNotOpr bool) (sql string, args []any, err error) {
 			result.WriteString(" AND ")
 		}
 		value := eq[key]
-		if _, ok := value.(Sqlizer); ok {
+		if expression, ok := value.(Sqlizer); ok {
+			value, err = equalityValue(expression)
+			if err != nil {
+				return "", nil, err
+			}
 			// Preserve Expr expansion, including placeholders in expression keys.
 			partSQL, partArgs, err := Expr(key+equalOpr+"?", value).ToSql()
 			if err != nil {
@@ -388,4 +392,33 @@ type Or []Sqlizer
 func (o Or) ToSql() (string, []any, error) {
 	condition, err := buildConditions(o, true, true)
 	return condition.sql, condition.args, err
+}
+
+func equalityValue(expression Sqlizer) (Sqlizer, error) {
+	rendered, values, err := requiredSQL(expression)
+	if err != nil {
+		return nil, err
+	}
+	if _, subquery := expression.(*SelectBuilder); subquery {
+		rendered = "(" + rendered + ")"
+	}
+	return renderedExpression{
+		sql:  rendered,
+		args: values,
+	}, nil
+}
+
+// renderedExpression preserves the SQL and arguments already rendered by a child.
+// Reusing Expr here would interpret child placeholders and Sqlizer arguments again.
+type renderedExpression struct {
+	sql  string
+	args []any
+}
+
+// ToSql returns an already rendered child expression without expanding it again.
+// Parameters: none.
+// Returns: the original SQL and bound arguments, with no error.
+// Throws: none.
+func (expression renderedExpression) ToSql() (string, []any, error) {
+	return expression.sql, expression.args, nil
 }

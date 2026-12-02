@@ -49,6 +49,9 @@ func (b *InsertBuilder) Clone() *InsertBuilder {
 
 // ToSql renders the INSERT statement and its bound arguments.
 func (b *InsertBuilder) ToSql() (sqlStr string, args []any, err error) {
+	if err = validateSQLNames(b.options, b.columns, b.returning); err != nil {
+		return
+	}
 	if len(b.into) == 0 {
 		err = errors.New("insert statements must specify a table")
 		return
@@ -58,6 +61,9 @@ func (b *InsertBuilder) ToSql() (sqlStr string, args []any, err error) {
 		return
 	}
 
+	if err = b.validateRows(); err != nil {
+		return
+	}
 	sql := &strings.Builder{}
 	valueCount := 0
 	if b.selectBuilder == nil {
@@ -212,13 +218,14 @@ func (b *InsertBuilder) Into(from string) *InsertBuilder {
 
 // Columns adds insert columns to the query.
 func (b *InsertBuilder) Columns(columns ...string) *InsertBuilder {
-	b.columns = columns
+	b.columns = append(b.columns[:0], columns...)
 	return b
 }
 
 // Values adds a single row's values to the query.
 func (b *InsertBuilder) Values(values ...any) *InsertBuilder {
-	b.values = append(b.values, values)
+	row := append([]any(nil), values...)
+	b.values = append(b.values, row)
 	return b
 }
 
@@ -276,10 +283,26 @@ func (b *InsertBuilder) Clear() *InsertBuilder {
 	b.statementKeyword = ""
 	b.options = resetSlice(b.options)
 	b.into = ""
-	b.columns = resetSlice(b.columns)
+	b.columns = b.columns[:0]
 	b.values = resetSlice(b.values)
 	b.suffixes = resetSlice(b.suffixes)
 	b.selectBuilder = nil
 	b.returning = resetSlice(b.returning)
 	return b
+}
+
+func (b *InsertBuilder) validateRows() error {
+	if b.selectBuilder != nil || len(b.values) == 0 {
+		return nil
+	}
+	width := len(b.values[0])
+	if len(b.columns) > 0 {
+		width = len(b.columns)
+	}
+	for i, row := range b.values {
+		if len(row) != width {
+			return fmt.Errorf("insert row %d has %d values; expected %d", i, len(row), width)
+		}
+	}
+	return nil
 }

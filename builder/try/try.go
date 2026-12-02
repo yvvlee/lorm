@@ -121,14 +121,21 @@ func TimeRange(dbField string, start, end *time.Time) builder.Sqlizer {
 
 // MultiLike adds conditions dbField1 LIKE "%${value}%" OR dbField2 LIKE "%${value}%" if value is not empty.
 func MultiLike(dbFields []string, value string) builder.Sqlizer {
-	if v := strings.TrimSpace(value); v != "" {
-		var conds []builder.Sqlizer
-		for _, field := range dbFields {
-			conds = append(conds, builder.Like(field, "%"+v+"%"))
-		}
-		return builder.Or(conds)
+	v := strings.TrimSpace(value)
+	if v == "" {
+		return nil
 	}
-	return nil
+	var conds []builder.Sqlizer
+	for _, field := range dbFields {
+		if strings.TrimSpace(field) == "" {
+			continue
+		}
+		conds = append(conds, builder.Like(field, "%"+v+"%"))
+	}
+	if len(conds) == 0 {
+		return nil
+	}
+	return builder.Or(conds)
 }
 
 // In adds condition dbField IN (values) if values are not empty

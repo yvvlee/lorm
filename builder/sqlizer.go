@@ -24,7 +24,7 @@ type Sqlizer interface {
 // not try very hard to ensure it. Additionally, executing the output of this
 // function with any untrusted user input is certainly insecure.
 func DebugSqlizer(s Sqlizer) string {
-	sql, args, err := s.ToSql()
+	sql, args, err := requiredSQL(s)
 	if err != nil {
 		return fmt.Sprintf("[ToSql error: %s]", err)
 	}

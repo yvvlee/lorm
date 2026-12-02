@@ -3,8 +3,6 @@
 package main
 
 import (
-	"encoding/json"
-
 	"github.com/yvvlee/lorm"
 )
 
@@ -91,8 +89,14 @@ func (m *Role) LormBeforeUpdate(now lorm.HookTime) (lorm.UpdatePlan, error) {
 		Increment: make([]string, 0, 1),
 	}
 	plan.PrimaryKeyCount++
-	plan.Where = append(plan.Where, lorm.ColumnValue{Column: "id", Value: m.ID})
-	plan.Set = append(plan.Set, lorm.ColumnValue{Column: "name", Value: m.Name})
+	plan.Where = append(plan.Where, lorm.ColumnValue{
+		Column: "id",
+		Value:  m.ID,
+	})
+	plan.Set = append(plan.Set, lorm.ColumnValue{
+		Column: "name",
+		Value:  m.Name,
+	})
 	return plan, nil
 }
 
@@ -258,11 +262,26 @@ func (m *User) LormBeforeUpdate(now lorm.HookTime) (lorm.UpdatePlan, error) {
 		Increment: make([]string, 0, 1),
 	}
 	plan.PrimaryKeyCount++
-	plan.Where = append(plan.Where, lorm.ColumnValue{Column: "id", Value: m.ID})
-	plan.Set = append(plan.Set, lorm.ColumnValue{Column: "name", Value: m.Name})
-	plan.Set = append(plan.Set, lorm.ColumnValue{Column: "email", Value: m.Email})
-	plan.Set = append(plan.Set, lorm.ColumnValue{Column: "role_id", Value: m.RoleID})
-	plan.Set = append(plan.Set, lorm.ColumnValue{Column: "updated_at", Value: now})
+	plan.Where = append(plan.Where, lorm.ColumnValue{
+		Column: "id",
+		Value:  m.ID,
+	})
+	plan.Set = append(plan.Set, lorm.ColumnValue{
+		Column: "name",
+		Value:  m.Name,
+	})
+	plan.Set = append(plan.Set, lorm.ColumnValue{
+		Column: "email",
+		Value:  m.Email,
+	})
+	plan.Set = append(plan.Set, lorm.ColumnValue{
+		Column: "role_id",
+		Value:  m.RoleID,
+	})
+	plan.Set = append(plan.Set, lorm.ColumnValue{
+		Column: "updated_at",
+		Value:  now,
+	})
 	return plan, nil
 }
 
@@ -442,11 +461,11 @@ func (f *UserWithRole_Fields) All() []string {
 	}
 }
 
-const _lorm_file_model_5b017786_raw = `{"Path":"model.go","LormImportAlias":"lorm","Package":"main","Imports":[{"Path":"\"time\"","Alias":""},{"Path":"\"github.com/yvvlee/lorm\"","Alias":""}],"Structs":[{"Name":"Role","TableName":"roles","Fields":[{"Name":"ID","FullName":"ID","DBField":"id","Type":"int64","Flag":3},{"Name":"Name","FullName":"Name","DBField":"name","Type":"string","Flag":0}],"PrimaryKeys":["id"]},{"Name":"User","TableName":"users","Fields":[{"Name":"ID","FullName":"ID","DBField":"id","Type":"int64","Flag":3},{"Name":"Name","FullName":"Name","DBField":"name","Type":"string","Flag":0},{"Name":"Email","FullName":"Email","DBField":"email","Type":"string","Flag":0},{"Name":"RoleID","FullName":"RoleID","DBField":"role_id","Type":"int64","Flag":0},{"Name":"CreatedAt","FullName":"CreatedAt","DBField":"created_at","Type":"time.Time","Flag":8},{"Name":"UpdatedAt","FullName":"UpdatedAt","DBField":"updated_at","Type":"time.Time","Flag":16}],"PrimaryKeys":["id"]},{"Name":"UserWithRole","TableName":"","Fields":[{"Name":"UserID","FullName":"UserID","DBField":"user_id","Type":"int64","Flag":0},{"Name":"UserName","FullName":"UserName","DBField":"user_name","Type":"string","Flag":0},{"Name":"Email","FullName":"Email","DBField":"email","Type":"string","Flag":0},{"Name":"RoleName","FullName":"RoleName","DBField":"role_name","Type":"string","Flag":0}],"PrimaryKeys":[]}]}`
+const _lorm_file_model_5b017786_raw = "{\"Path\":\"model.go\",\"LormImportAlias\":\"lorm\",\"Package\":\"main\",\"Imports\":[{\"Path\":\"\\\"time\\\"\",\"Alias\":\"\"},{\"Path\":\"\\\"github.com/yvvlee/lorm\\\"\",\"Alias\":\"\"}],\"Structs\":[{\"Name\":\"Role\",\"TableName\":\"roles\",\"Fields\":[{\"Name\":\"ID\",\"FullName\":\"ID\",\"DBField\":\"id\",\"Type\":\"int64\",\"Flag\":3},{\"Name\":\"Name\",\"FullName\":\"Name\",\"DBField\":\"name\",\"Type\":\"string\",\"Flag\":0}],\"PrimaryKeys\":[\"id\"]},{\"Name\":\"User\",\"TableName\":\"users\",\"Fields\":[{\"Name\":\"ID\",\"FullName\":\"ID\",\"DBField\":\"id\",\"Type\":\"int64\",\"Flag\":3},{\"Name\":\"Name\",\"FullName\":\"Name\",\"DBField\":\"name\",\"Type\":\"string\",\"Flag\":0},{\"Name\":\"Email\",\"FullName\":\"Email\",\"DBField\":\"email\",\"Type\":\"string\",\"Flag\":0},{\"Name\":\"RoleID\",\"FullName\":\"RoleID\",\"DBField\":\"role_id\",\"Type\":\"int64\",\"Flag\":0},{\"Name\":\"CreatedAt\",\"FullName\":\"CreatedAt\",\"DBField\":\"created_at\",\"Type\":\"time.Time\",\"Flag\":8},{\"Name\":\"UpdatedAt\",\"FullName\":\"UpdatedAt\",\"DBField\":\"updated_at\",\"Type\":\"time.Time\",\"Flag\":16}],\"PrimaryKeys\":[\"id\"]},{\"Name\":\"UserWithRole\",\"TableName\":\"\",\"Fields\":[{\"Name\":\"UserID\",\"FullName\":\"UserID\",\"DBField\":\"user_id\",\"Type\":\"int64\",\"Flag\":0},{\"Name\":\"UserName\",\"FullName\":\"UserName\",\"DBField\":\"user_name\",\"Type\":\"string\",\"Flag\":0},{\"Name\":\"Email\",\"FullName\":\"Email\",\"DBField\":\"email\",\"Type\":\"string\",\"Flag\":0},{\"Name\":\"RoleName\",\"FullName\":\"RoleName\",\"DBField\":\"role_name\",\"Type\":\"string\",\"Flag\":0}],\"PrimaryKeys\":[]}]}"
 
 var _lorm_file_model_5b017786_model_descriptor_map = func() map[string]*lorm.ModelDescriptor {
 	var file lorm.FileDescriptor
-	_ = json.Unmarshal([]byte(_lorm_file_model_5b017786_raw), &file)
+	_ = lorm.JSONUnmarshal([]byte(_lorm_file_model_5b017786_raw), &file)
 	m := make(map[string]*lorm.ModelDescriptor, len(file.Structs))
 	for _, s := range file.Structs {
 		m[s.Name] = s

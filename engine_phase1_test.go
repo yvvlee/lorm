@@ -269,7 +269,7 @@ func TestEngineLogsSQLArgsWhenEnabled(t *testing.T) {
 	recorder := newCaptureSQLRecorder()
 	logger := &recordingLogger{}
 	engine := newCaptureSQLEngine(t, recorder, true, logger)
-	ctx := context.WithValue(context.Background(), sessionIDKey{}, "session-1")
+	ctx := context.WithValue(context.Background(), sessionIDKey{engine: engine}, "session-1")
 
 	_, err := engine.Exec(ctx, "UPDATE test SET secret = ?", "token")
 	require.NoError(t, err)
@@ -635,12 +635,12 @@ func TestTXWithOptionsUsesProvidedTransactionOptions(t *testing.T) {
 func TestTXWithOptionsReusesExistingSession(t *testing.T) {
 	engine := &Engine{config: &Config{}}
 	existing := &session{engine: engine}
-	ctx := context.WithValue(context.Background(), engine, existing)
+	ctx := context.WithValue(context.Background(), engineSessionKey{engine: engine}, existing)
 	var called bool
 
 	err := engine.TXWithOptions(ctx, &sql.TxOptions{Isolation: sql.LevelSerializable}, func(ctx context.Context) error {
 		called = true
-		assert.Same(t, existing, ctx.Value(engine))
+		assert.Same(t, existing, ctx.Value(engineSessionKey{engine: engine}))
 		return nil
 	})
 

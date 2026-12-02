@@ -429,7 +429,7 @@ type Version int64
 
 type Invalid struct {
 	lorm.UnimplementedModel
-	Version Version ` + "`lorm:\"version,version\"`" + `
+	Version Version ` + "`lorm:\"column:version,version\"`" + `
 }
 `,
 			errorParts: []string{`Invalid.Version`, `version requires a built-in integer type`},

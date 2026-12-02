@@ -123,6 +123,12 @@ func buildConditions(parts []Sqlizer, or, wrap bool) (conditionSQL, error) {
 	if or {
 		separator = " OR "
 	}
+	// Every operand is independent; never infer SQL precedence from raw text.
+	if len(sqlParts) > 1 {
+		for i := range sqlParts {
+			sqlParts[i] = "(" + sqlParts[i] + ")"
+		}
+	}
 	sql := strings.Join(sqlParts, separator)
 	if wrap {
 		sql = "(" + sql + ")"

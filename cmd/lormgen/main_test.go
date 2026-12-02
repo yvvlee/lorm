@@ -33,9 +33,9 @@ func TestIsValidFile(t *testing.T) {
 			expected: false,
 		},
 		{
-			name:     "Generated file should be ignored",
+			name:     "Other generators may provide model sources",
 			input:    "model_gen.go",
-			expected: false,
+			expected: true,
 		},
 		{
 			name:     "Generated file with different suffix should be ignored",
@@ -75,7 +75,7 @@ func TestArgsToFiles(t *testing.T) {
 		{path: "model1.go", content: "package test"},
 		{path: "model2.go", content: "package test"},
 		{path: "model_test.go", content: "package test"},
-		{path: "model_gen.go", content: "package test"},
+		{path: "model_gen.go", content: generatedHeader + "\npackage test"},
 		{path: "readme.md", content: "# Test"},
 	}
 
@@ -188,7 +188,7 @@ func TestArgsToFilesRecursive(t *testing.T) {
 	assert.NoError(t, err)
 
 	genFile := filepath.Join(tempDir, "model_gen.go")
-	err = os.WriteFile(genFile, []byte("package model"), 0644)
+	err = os.WriteFile(genFile, []byte(generatedHeader+"\npackage model"), 0644)
 	assert.NoError(t, err)
 
 	// Test recursive pattern "./..."
@@ -215,7 +215,7 @@ func TestIsValidFileRespectsCustomFileSuffix(t *testing.T) {
 	})
 
 	assert.False(t, isValidFile("model_custom_gen.go"))
-	assert.False(t, isValidFile("model_lorm_gen.go"))
+	assert.True(t, isValidFile("model_lorm_gen.go"))
 	assert.True(t, isValidFile("model_regular.go"))
 }
 

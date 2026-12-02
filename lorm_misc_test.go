@@ -93,11 +93,14 @@ func TestEngineInitAppliesConfigAndFallbacks(t *testing.T) {
 
 	engine := &Engine{
 		config: &Config{
-			maxIdleConns:    2,
-			maxIdleConnsSet: true,
-			maxOpenConns:    3,
-			connMaxLifetime: time.Second,
-			connMaxIdleTime: time.Second,
+			maxIdleConns:       2,
+			maxIdleConnsSet:    true,
+			maxOpenConns:       3,
+			maxOpenConnsSet:    true,
+			connMaxLifetimeSet: true,
+			connMaxIdleTimeSet: true,
+			connMaxLifetime:    time.Second,
+			connMaxIdleTime:    time.Second,
 		},
 		db: db,
 	}

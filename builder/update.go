@@ -189,6 +189,10 @@ func (b *UpdateBuilder) From(from string) *UpdateBuilder {
 
 // FromSelect sets a subquery into the FROM clause of the query.
 func (b *UpdateBuilder) FromSelect(from *SelectBuilder, alias string) *UpdateBuilder {
+	if from == nil {
+		b.from = Alias(nil, alias)
+		return b
+	}
 	b.from = Alias(from, alias)
 	return b
 }

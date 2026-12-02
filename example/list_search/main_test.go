@@ -15,6 +15,9 @@ import (
 
 func TestSearchHTTP(t *testing.T) {
 	engine, cleanup, err := exampleutil.NewSQLiteEngine(schemaSQL)
+	if exampleutil.IsSQLiteDriverUnavailable(err) {
+		t.Skipf("sqlite example unavailable: %v", err)
+	}
 	require.NoError(t, err)
 	t.Cleanup(cleanup)
 	repo := NewProductRepo(engine)

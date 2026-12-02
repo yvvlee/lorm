@@ -754,40 +754,40 @@ type Product struct {
 package repository
 
 import (
-	"context"
-	"github.com/yvvlee/lorm"
-	"github.com/yvvlee/lorm/builder"
-	"yourproject/model"
+  "context"
+  "github.com/yvvlee/lorm"
+  "github.com/yvvlee/lorm/builder"
+  "yourproject/model"
 )
 
 // 1. 面向领域层定义清晰的接口
 type UserRepository interface {
-	Get(ctx context.Context, id any) (*model.User, error)
-	Insert(ctx context.Context, user *model.User) (int64, error)
-	Update(ctx context.Context, user *model.User) (int64, error)
-	FindAdults(ctx context.Context, page, size uint64) ([]*model.User, uint64, error)
+  Get(ctx context.Context, id any) (*model.User, error)
+  Insert(ctx context.Context, user *model.User) (int64, error)
+  Update(ctx context.Context, user *model.User) (int64, error)
+  FindAdults(ctx context.Context, page, size uint64) ([]*model.User, uint64, error)
 }
 
 // 2. 仓储实现结构体内嵌泛型基类
 type UserRepositoryImpl struct {
-	*lorm.Repository[*model.User]
+  *lorm.Repository[*model.User]
 }
 
 var _ UserRepository = (*UserRepositoryImpl)(nil)
 
 func NewUserRepository(engine *lorm.Engine) *UserRepositoryImpl {
-	return &UserRepositoryImpl{
-		Repository: engine.Repository[*model.User](),
-	}
+  return &UserRepositoryImpl{
+    Repository: engine.Repository[*model.User](),
+  }
 }
 
 // 3. 实现自定义业务查询方法
 func (r *UserRepositoryImpl) FindAdults(ctx context.Context, page, size uint64) ([]*model.User, uint64, error) {
-	var u model.User
-	return r.Engine.Query[*model.User]().
-		Where(builder.Gte(u.LormCols().Age(), 18)).
-		Desc(u.LormCols().ID()).
-		Page(ctx, page, size)
+  var u model.User
+  return r.Engine().Query[*model.User]().
+    Where(builder.Gte(u.LormCols().Age(), 18)).
+    Desc(u.LormCols().ID()).
+    Page(ctx, page, size)
 }
 ```
 
@@ -923,3 +923,18 @@ func (s *StringSlice) Scan(src any) error {
 ## 使用已有连接池
 
 可以通过 `lorm.NewEngineWithDB(ctx, db, driverName, options...)` 包装已有的 `*sql.DB`。传入 nil 会返回错误。该函数不主动 Ping；SQLite 会查询版本以检测方言能力。构造失败不会关闭传入的连接池，成功后 `Engine.Close()` 会关闭该共享连接池。`Engine.DB()` 返回原连接池，可用于读取 Stats。
+
+
+### 配置和 SQL 构建边界
+
+- `WithMaxOpenConns(0)`、`WithConnMaxLifetime(0)`、`WithConnMaxIdleTime(0)` 会明确清除对应限制；不传选项则保留现有连接池设置。`nil` 选项会返回带选项下标的错误。
+- `WithIgnoreStrategy` 可以覆盖方言默认的插入忽略策略。重复调用 `Ignore()` 不会重复追加 SQL。
+- Repository 必须通过 Engine 的工厂方法创建，零值不可用。自定义仓库通过 `Engine()` 访问关联的 Engine。
+- `Eq`、`NotEq` 支持 SELECT 子查询并自动加括号。必需子句的空表达式会在 `ToSql()` 返回错误；`Where(nil)` 仍表示不添加条件。
+- INSERT 每行的值数量必须一致；指定列名时必须与列数一致。未指定列名的 `Values()` 保留 MySQL 空行插入语法，其他数据库需要自行使用其默认值插入语法。
+
+### 生成器的文件规则
+
+递归扫描会跳过 `vendor`、`testdata`、点号或下划线开头的目录。仍可显式指定这些目录或文件。其他工具生成的 Go 文件可以作为模型来源；Lorm 生成文件按文件头或当前配置的后缀排除。
+
+生成文件写回模型源文件所在目录。元数据中的 `Path` 只记录文件名，生成内容不依赖启动目录。文件后缀不能包含路径分隔符。生成前检查全部目标，拒绝覆盖非 Lorm 文件；内容未变时保留修改时间，内容有变时通过同目录临时文件替换。模型声明被移除时会提示检查旧生成文件，不自动删除。

@@ -18,7 +18,7 @@ var testDebugDeleteSQL = Delete("table").Where(And{
 	Eq{"column": "val"},
 	Eq{"other": 1},
 })
-var expectedDebugDeleteSQL = "DELETE FROM table WHERE (column = 'val' AND other = '1')"
+var expectedDebugDeleteSQL = "DELETE FROM table WHERE ((column = 'val') AND (other = '1'))"
 
 func TestDebugSqlizerDelete(t *testing.T) {
 	assert.Equal(t, expectedDebugDeleteSQL, DebugSqlizer(testDebugDeleteSQL))
@@ -35,7 +35,7 @@ var testDebugSelectSQL = Select("*").From("table").Where(And{
 	Eq{"column": "val"},
 	Eq{"other": 1},
 })
-var expectedDebugSelectSQL = "SELECT * FROM table WHERE (column = 'val' AND other = '1')"
+var expectedDebugSelectSQL = "SELECT * FROM table WHERE ((column = 'val') AND (other = '1'))"
 
 func TestDebugSqlizerSelectColon(t *testing.T) {
 	assert.Equal(t, expectedDebugSelectSQL, DebugSqlizer(testDebugSelectSQL))

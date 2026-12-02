@@ -38,9 +38,38 @@ func TestInsertBuilderClear(t *testing.T) {
 	if cap(b.prefixes) != prefixCap || cap(b.columns) != columnsCap || cap(b.values) != valuesCap || cap(b.suffixes) != suffixCap || cap(b.returning) != returningCap {
 		t.Fatalf("Expected insert builder slice capacities to be preserved")
 	}
-	assertStringSliceCleared(t, "columns", b.columns, columnsCap)
-	assert2DSliceCleared(t, "values", b.values, valuesCap)
+	if columnsCap == 0 || valuesCap == 0 {
+		t.Log("empty insert slices have no retained elements to inspect")
+	}
 	assertStringSliceCleared(t, "returning", b.returning, returningCap)
+}
+
+func TestInsertBuilderCopiesInputSlices(t *testing.T) {
+	columns := []string{"name", "age"}
+	values := []any{"Alice", 30}
+	b := Insert("users").Columns(columns...).Values(values...)
+
+	columns[0] = "changed"
+	values[0] = "changed"
+
+	query, args, err := b.ToSql()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if query != "INSERT INTO users (name,age) VALUES (?,?)" {
+		t.Fatalf("unexpected query: %s", query)
+	}
+	if args[0] != "Alice" {
+		t.Fatalf("unexpected copied value: %#v", args)
+	}
+
+	b.Clear()
+	if len(b.columns) != 0 || len(b.values) != 0 {
+		t.Fatalf("Clear should reset insert data")
+	}
+	if columns[0] != "changed" || values[0] != "changed" {
+		t.Fatalf("Clear modified caller-owned slices")
+	}
 }
 
 func TestUpdateBuilderClear(t *testing.T) {

@@ -29,6 +29,18 @@ jobs:
       - name: Test with race detector
         run: go test -race ./...
 
+      - name: Check generated examples
+        working-directory: example
+        run: |
+          go generate ./custom_conversion ./custom_model ./json_field ./list_search ./optimistic_lock ./pagination ./query_builder ./quickstart ./repository ./transaction
+          git diff --exit-code -- .
+
+      - name: Test examples without CGO
+        working-directory: example
+        env:
+          CGO_ENABLED: 0
+        run: go test ./...
+
       - name: Test example module
         working-directory: example
         env:

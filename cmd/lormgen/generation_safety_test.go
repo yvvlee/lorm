@@ -26,20 +26,20 @@ type User struct {
 }
 `)
 	require.NoError(t, err)
-	original, err := os.ReadFile(info.Path)
+	original, err := os.ReadFile(info.SourcePath)
 	require.NoError(t, err)
 	g := NewGenerator(new(names.SnakeMapper), new(names.SnakeMapper), "lorm", "")
 	path, err := g.generateFile(info)
 	require.NoError(t, err)
 	assert.Equal(t, "model_lorm_gen.go", filepath.Base(path))
-	after, err := os.ReadFile(info.Path)
+	after, err := os.ReadFile(info.SourcePath)
 	require.NoError(t, err)
 	assert.Equal(t, original, after)
 
 	previous := fileSuffix
 	fileSuffix = ""
 	t.Cleanup(func() { fileSuffix = previous })
-	assert.True(t, isValidFile(info.Path))
+	assert.True(t, isValidFile(info.SourcePath))
 	assert.False(t, isValidFile(path))
 }
 

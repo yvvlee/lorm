@@ -3,8 +3,6 @@
 package main
 
 import (
-	"encoding/json"
-
 	"github.com/yvvlee/lorm"
 )
 
@@ -129,11 +127,26 @@ func (m *UserProfile) LormBeforeUpdate(now lorm.HookTime) (lorm.UpdatePlan, erro
 		Increment: make([]string, 0, 1),
 	}
 	plan.PrimaryKeyCount++
-	plan.Where = append(plan.Where, lorm.ColumnValue{Column: "id", Value: m.ID})
-	plan.Set = append(plan.Set, lorm.ColumnValue{Column: "name", Value: m.Name})
-	plan.Set = append(plan.Set, lorm.ColumnValue{Column: "tags", Value: lorm.NewJSONFieldWrapper(&m.Tags)})
-	plan.Set = append(plan.Set, lorm.ColumnValue{Column: "preferences", Value: lorm.NewJSONFieldWrapper(&m.Preferences)})
-	plan.Set = append(plan.Set, lorm.ColumnValue{Column: "updated_at", Value: now})
+	plan.Where = append(plan.Where, lorm.ColumnValue{
+		Column: "id",
+		Value:  m.ID,
+	})
+	plan.Set = append(plan.Set, lorm.ColumnValue{
+		Column: "name",
+		Value:  m.Name,
+	})
+	plan.Set = append(plan.Set, lorm.ColumnValue{
+		Column: "tags",
+		Value:  lorm.NewJSONFieldWrapper(&m.Tags),
+	})
+	plan.Set = append(plan.Set, lorm.ColumnValue{
+		Column: "preferences",
+		Value:  lorm.NewJSONFieldWrapper(&m.Preferences),
+	})
+	plan.Set = append(plan.Set, lorm.ColumnValue{
+		Column: "updated_at",
+		Value:  now,
+	})
 	return plan, nil
 }
 
@@ -215,11 +228,11 @@ func (f *UserProfile_Fields) All() []string {
 	}
 }
 
-const _lorm_file_model_5b017786_raw = `{"Path":"model.go","LormImportAlias":"lorm","Package":"main","Imports":[{"Path":"\"time\"","Alias":""},{"Path":"\"github.com/yvvlee/lorm\"","Alias":""}],"Structs":[{"Name":"UserProfile","TableName":"user_profiles","Fields":[{"Name":"ID","FullName":"ID","DBField":"id","Type":"int64","Flag":3},{"Name":"Name","FullName":"Name","DBField":"name","Type":"string","Flag":0},{"Name":"Tags","FullName":"Tags","DBField":"tags","Type":"[]string","Flag":4},{"Name":"Preferences","FullName":"Preferences","DBField":"preferences","Type":"Preferences","Flag":4},{"Name":"CreatedAt","FullName":"CreatedAt","DBField":"created_at","Type":"time.Time","Flag":8},{"Name":"UpdatedAt","FullName":"UpdatedAt","DBField":"updated_at","Type":"time.Time","Flag":16}],"PrimaryKeys":["id"]}]}`
+const _lorm_file_model_5b017786_raw = "{\"Path\":\"model.go\",\"LormImportAlias\":\"lorm\",\"Package\":\"main\",\"Imports\":[{\"Path\":\"\\\"time\\\"\",\"Alias\":\"\"},{\"Path\":\"\\\"github.com/yvvlee/lorm\\\"\",\"Alias\":\"\"}],\"Structs\":[{\"Name\":\"UserProfile\",\"TableName\":\"user_profiles\",\"Fields\":[{\"Name\":\"ID\",\"FullName\":\"ID\",\"DBField\":\"id\",\"Type\":\"int64\",\"Flag\":3},{\"Name\":\"Name\",\"FullName\":\"Name\",\"DBField\":\"name\",\"Type\":\"string\",\"Flag\":0},{\"Name\":\"Tags\",\"FullName\":\"Tags\",\"DBField\":\"tags\",\"Type\":\"[]string\",\"Flag\":4},{\"Name\":\"Preferences\",\"FullName\":\"Preferences\",\"DBField\":\"preferences\",\"Type\":\"Preferences\",\"Flag\":4},{\"Name\":\"CreatedAt\",\"FullName\":\"CreatedAt\",\"DBField\":\"created_at\",\"Type\":\"time.Time\",\"Flag\":8},{\"Name\":\"UpdatedAt\",\"FullName\":\"UpdatedAt\",\"DBField\":\"updated_at\",\"Type\":\"time.Time\",\"Flag\":16}],\"PrimaryKeys\":[\"id\"]}]}"
 
 var _lorm_file_model_5b017786_model_descriptor_map = func() map[string]*lorm.ModelDescriptor {
 	var file lorm.FileDescriptor
-	_ = json.Unmarshal([]byte(_lorm_file_model_5b017786_raw), &file)
+	_ = lorm.JSONUnmarshal([]byte(_lorm_file_model_5b017786_raw), &file)
 	m := make(map[string]*lorm.ModelDescriptor, len(file.Structs))
 	for _, s := range file.Structs {
 		m[s.Name] = s

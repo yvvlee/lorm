@@ -113,7 +113,7 @@ func TestDeleteBuilderCloneDoesNotMutateSourceBuilder(t *testing.T) {
 
 	cloneSQL, cloneArgs, err := clone.ToSql()
 	assert.NoError(t, err)
-	assert.Equal(t, "DELETE FROM users WHERE status = ? AND tenant_id = ? LIMIT 1", cloneSQL)
+	assert.Equal(t, "DELETE FROM users WHERE (status = ?) AND (tenant_id = ?) LIMIT 1", cloneSQL)
 	assert.Equal(t, []any{"inactive", 2}, cloneArgs)
 
 	sql, args, err := b.ToSql()

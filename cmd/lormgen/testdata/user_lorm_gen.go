@@ -58,7 +58,7 @@ func (m *User) LormFieldValue(name string) any {
 	}
 }
 
-var _lorm_file_testdata_user_42feee12_User_insert_columns = []string{
+var _lorm_file_user_40377b7a_User_insert_columns = []string{
 	"id",
 	"name",
 	"age",
@@ -66,7 +66,7 @@ var _lorm_file_testdata_user_42feee12_User_insert_columns = []string{
 	"updated_at",
 }
 
-var _lorm_file_testdata_user_42feee12_User_insert_columns_without_auto_increment = []string{
+var _lorm_file_user_40377b7a_User_insert_columns_without_auto_increment = []string{
 	"name",
 	"age",
 	"created_at",
@@ -85,9 +85,9 @@ func (m *User) LormBeforeInsert(now lorm.HookTime) lorm.InsertPlan {
 	plan.AutoIncrementColumn = "id"
 	plan.AutoIncrementZero = m.ID == 0
 	if plan.AutoIncrementZero {
-		plan.Columns = _lorm_file_testdata_user_42feee12_User_insert_columns_without_auto_increment
+		plan.Columns = _lorm_file_user_40377b7a_User_insert_columns_without_auto_increment
 	} else {
-		plan.Columns = _lorm_file_testdata_user_42feee12_User_insert_columns
+		plan.Columns = _lorm_file_user_40377b7a_User_insert_columns
 	}
 	plan.Values = make([]any, 0, len(plan.Columns))
 	if !plan.AutoIncrementZero {
@@ -119,10 +119,22 @@ func (m *User) LormBeforeUpdate(now lorm.HookTime) (lorm.UpdatePlan, error) {
 		Increment: make([]string, 0, 1),
 	}
 	plan.PrimaryKeyCount++
-	plan.Where = append(plan.Where, lorm.ColumnValue{Column: "id", Value: m.ID})
-	plan.Set = append(plan.Set, lorm.ColumnValue{Column: "name", Value: m.Name})
-	plan.Set = append(plan.Set, lorm.ColumnValue{Column: "age", Value: m.Age})
-	plan.Set = append(plan.Set, lorm.ColumnValue{Column: "updated_at", Value: now})
+	plan.Where = append(plan.Where, lorm.ColumnValue{
+		Column: "id",
+		Value:  m.ID,
+	})
+	plan.Set = append(plan.Set, lorm.ColumnValue{
+		Column: "name",
+		Value:  m.Name,
+	})
+	plan.Set = append(plan.Set, lorm.ColumnValue{
+		Column: "age",
+		Value:  m.Age,
+	})
+	plan.Set = append(plan.Set, lorm.ColumnValue{
+		Column: "updated_at",
+		Value:  now,
+	})
 	return plan, nil
 }
 
@@ -135,10 +147,10 @@ func (m *User) LormAfterUpdate(now lorm.HookTime, rowsAffected int64) {
 	}
 }
 
-var _lorm_file_testdata_user_42feee12_User_model_descriptor = _lorm_file_testdata_user_42feee12_model_descriptor_map["User"]
+var _lorm_file_user_40377b7a_User_model_descriptor = _lorm_file_user_40377b7a_model_descriptor_map["User"]
 
 func (m *User) LormModelDescriptor() *lorm.ModelDescriptor {
-	return _lorm_file_testdata_user_42feee12_User_model_descriptor
+	return _lorm_file_user_40377b7a_User_model_descriptor
 }
 
 func (m *User) LormCols() *User_Fields {
@@ -197,11 +209,11 @@ func (f *User_Fields) All() []string {
 	}
 }
 
-const _lorm_file_testdata_user_42feee12_raw = `{"Path":"testdata/user.go","LormImportAlias":"lorm","Package":"testdata","Imports":[{"Path":"\"time\"","Alias":""},{"Path":"\"github.com/yvvlee/lorm\"","Alias":""}],"Structs":[{"Name":"User","TableName":"users","Fields":[{"Name":"ID","FullName":"ID","DBField":"id","Type":"int","Flag":3},{"Name":"Name","FullName":"Name","DBField":"name","Type":"string","Flag":0},{"Name":"Age","FullName":"Age","DBField":"age","Type":"int","Flag":0},{"Name":"CreatedAt","FullName":"CreatedAt","DBField":"created_at","Type":"time.Time","Flag":8},{"Name":"UpdatedAt","FullName":"UpdatedAt","DBField":"updated_at","Type":"time.Time","Flag":16}],"PrimaryKeys":["id"]}]}`
+const _lorm_file_user_40377b7a_raw = "{\"Path\":\"user.go\",\"LormImportAlias\":\"lorm\",\"Package\":\"testdata\",\"Imports\":[{\"Path\":\"\\\"time\\\"\",\"Alias\":\"\"},{\"Path\":\"\\\"github.com/yvvlee/lorm\\\"\",\"Alias\":\"\"}],\"Structs\":[{\"Name\":\"User\",\"TableName\":\"users\",\"Fields\":[{\"Name\":\"ID\",\"FullName\":\"ID\",\"DBField\":\"id\",\"Type\":\"int\",\"Flag\":3},{\"Name\":\"Name\",\"FullName\":\"Name\",\"DBField\":\"name\",\"Type\":\"string\",\"Flag\":0},{\"Name\":\"Age\",\"FullName\":\"Age\",\"DBField\":\"age\",\"Type\":\"int\",\"Flag\":0},{\"Name\":\"CreatedAt\",\"FullName\":\"CreatedAt\",\"DBField\":\"created_at\",\"Type\":\"time.Time\",\"Flag\":8},{\"Name\":\"UpdatedAt\",\"FullName\":\"UpdatedAt\",\"DBField\":\"updated_at\",\"Type\":\"time.Time\",\"Flag\":16}],\"PrimaryKeys\":[\"id\"]}]}"
 
-var _lorm_file_testdata_user_42feee12_model_descriptor_map = func() map[string]*lorm.ModelDescriptor {
+var _lorm_file_user_40377b7a_model_descriptor_map = func() map[string]*lorm.ModelDescriptor {
 	var file lorm.FileDescriptor
-	_ = lorm.JSONUnmarshal([]byte(_lorm_file_testdata_user_42feee12_raw), &file)
+	_ = lorm.JSONUnmarshal([]byte(_lorm_file_user_40377b7a_raw), &file)
 	m := make(map[string]*lorm.ModelDescriptor, len(file.Structs))
 	for _, s := range file.Structs {
 		m[s.Name] = s
