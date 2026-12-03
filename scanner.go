@@ -21,6 +21,7 @@ func scanModelValues[T Model](rows *sql.Rows) ([]T, error) {
 		return nil, err
 	}
 	var res []T
+	adapter := reusableRowAdapter{row: rows}
 	var model T
 	values := make([]any, len(columns))
 	var ignored any
@@ -35,7 +36,7 @@ func scanModelValues[T Model](rows *sql.Rows) ([]T, error) {
 			}
 			values[i] = field
 		}
-		if err = rows.Scan(values...); err != nil {
+		if err = adapter.Scan(values...); err != nil {
 			return nil, err
 		}
 		ignored = nil
@@ -70,13 +71,14 @@ func scanOrderedModelValues[T Model](rows *sql.Rows) ([]T, error) {
 		return scanModelValues[T](rows)
 	}
 	var res []T
+	adapter := &reusableRowAdapter{row: rows}
 	for rows.Next() {
 		item := model.New()
 		scanner, ok := item.(orderedModelScanner)
 		if !ok {
 			return nil, fmt.Errorf("lorm: Model.New returned %T without generated ordered scanner", item)
 		}
-		if err := scanner.LormScan(rows); err != nil {
+		if err := scanner.LormScan(adapter); err != nil {
 			return nil, err
 		}
 		typed, ok := item.(T)
@@ -104,7 +106,7 @@ func scanOrderedModelValue[T Model](rows *sql.Rows) (T, error) {
 		}
 		return value, sql.ErrNoRows
 	}
-	if err := scanner.LormScan(rows); err != nil {
+	if err := scanner.LormScan(&reusableRowAdapter{row: rows}); err != nil {
 		return value, err
 	}
 	typed, ok := item.(T)
@@ -151,9 +153,10 @@ func ScanCols[T any](rows *sql.Rows, v *[]T) error {
 		return fmt.Errorf("ScanCols requires an empty destination slice, got len=%d", len(*v))
 	}
 	var res []T
+	adapter := reusableRowAdapter{row: rows}
 	for rows.Next() {
 		var item T
-		if err = rows.Scan(&item); err != nil {
+		if err = adapter.Scan(&item); err != nil {
 			return err
 		}
 		res = append(res, item)
@@ -204,5 +207,5 @@ func scanRow(rows *sql.Rows, dest ...any) error {
 		}
 		return sql.ErrNoRows
 	}
-	return rows.Scan(dest...)
+	return (&reusableRowAdapter{row: rows}).Scan(dest...)
 }

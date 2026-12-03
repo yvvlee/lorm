@@ -80,9 +80,6 @@ go generate ./ent
 
 ## Native SQL baseline and isolated benchmarks
 
-See the [SQL rendering buffer comparison](../sql-rendering/README.md) for measured
-`bytes.Buffer` versus `strings.Builder` results and the SQLite read comparison.
-
 The four read benchmarks (`ReadByID`, `ReadByIDComplex`, `BatchRead100`, and
 `BatchRead100Complex`) also include a `sql` sub-benchmark. It uses `database/sql`
 directly with the same fields and JSON conversion types as LORM. Single-row
@@ -115,252 +112,230 @@ go test -run '^$' -bench '^BenchmarkPlaceholders(Array|Strings)$' -benchmem -cou
 - The placeholder benchmarks repeat a fixed input size of 1, 10, 100, or 1000
   parameters with `b.Loop()`, and report allocations per operation.
 
-The recorded tables below predate these additions and do not include the native
-SQL baseline. Run repeated measurements before drawing performance conclusions.
+## Latest Results (December 3, 2026)
 
-## Latest Recorded Result
-
-Recorded on August 21, 2026 with Go 1.27.0 on `darwin/arm64` (Apple M1 Pro).
-Each backend was measured in three independent rounds. Every ORM ran in a
-separate `go test` process. The tables below show the median of those rounds.
-This reduces transient database and host noise; it does not guarantee the same
-result on every deployment.
-
-SQLite creates a fresh temporary database for each benchmark case. Before every
-MySQL and PostgreSQL ORM run, the corresponding container was restarted,
-readiness was checked, and the server was given a 10-second warm-up. The
-benchmark body is timed by Go; database setup and cleanup are outside the
-measured loop. All three backends use a 1-second window to amortize connection
-and commit jitter that made the previous short-window `UpdateByID` result
-unstable.
-
-SQLite command:
-
-```bash
-for round in 1 2 3; do
-  for orm in lorm gorm xorm ent; do
-    CGO_ENABLED=1 go test -run '^$' -bench "/${orm}$" -benchmem -benchtime=1s -count=1
-  done
-done
-```
-
-MySQL command used for the recorded result:
-
-```bash
-set -e
-
-wait_for_container() {
-  local container=$1
-  shift
-  for attempt in {1..60}; do
-    if docker exec "$container" "$@" >/dev/null 2>&1; then
-      return 0
-    fi
-    sleep 1
-  done
-  return 1
-}
-
-for round in 1 2 3; do
-  for orm in lorm gorm xorm ent; do
-    docker restart mysql
-    wait_for_container mysql mysqladmin ping -h 127.0.0.1 -uroot -p123456
-    sleep 10
-    ORMCRUD_DB=mysql CGO_ENABLED=1 go test -run '^$' -bench "/${orm}$" -benchmem -benchtime=1s -count=1
-  done
-done
-```
-
-PostgreSQL used the same loop, with `postgres` restarted before every ORM run:
-
-```bash
-set -e
-
-wait_for_container() {
-  local container=$1
-  shift
-  for attempt in {1..60}; do
-    if docker exec "$container" "$@" >/dev/null 2>&1; then
-      return 0
-    fi
-    sleep 1
-  done
-  return 1
-}
-
-for round in 1 2 3; do
-  for orm in lorm gorm xorm ent; do
-    docker restart postgres
-    wait_for_container postgres pg_isready -U postgres -d postgres
-    sleep 10
-    ORMCRUD_DB=postgres CGO_ENABLED=1 go test -run '^$' -bench "/${orm}$" -benchmem -benchtime=1s -count=1
-  done
-done
-```
-
-Each ORM uses a separate benchmark database.
+All 396 measurements passed. Each value below is the median of three independent
+rounds, with a 1-second timing window per benchmark. All processes ran serially;
+each ORM used a separate process, with the order rotated each round. Database
+setup and cleanup were excluded from timing. Each case used a fresh temporary
+database. Containers were not restarted between runs; existing host services
+remained running.
 
 Environment:
 
-- OS/arch: `darwin/arm64`
-- CPU: `Apple M1 Pro`
-- Go: `go1.27.0`
-- SQLite driver: `github.com/mattn/go-sqlite3 v1.14.50`
+- OS/architecture: `darwin/arm64`
+- CPU: Apple M1 Pro
+- Go: `go1.27.4`
+- SQLite driver: `github.com/mattn/go-sqlite3 v1.14.52`
 - MySQL: `9.7.0`
 - PostgreSQL: `18.6`
-- `sonic/ast` fell back to `encoding/json` under Go 1.27.
 
-Treat these numbers as a directional snapshot. Re-run the suite on your target
-database, schema, driver, and hardware before using them for a final decision.
+Before each MySQL/PostgreSQL ORM process, a successful `SELECT 1` readiness
+check was followed by a 10-second settling period, outside benchmark timing.
+SQLite requires no container readiness check.
 
-Ranks compare all four ORMs for each metric; lower is better and ties share the
-same rank. `Gap to best` is calculated as `(lorm / best - 1) * 100%`.
+To reproduce this run, use the Bash command below from this directory. It starts each
+server if needed, verifies a SQL query before each ORM process, and allows a
+10-second settling period. These steps happen before `go test`, so they are not
+included in benchmark timing. The delay is not a workload/cache warm-up and does
+not guarantee an idle server. Container names and credentials match the default
+local benchmark configuration. Existing containers are not restarted.
+
+```bash
+set -e
+
+wait_for_database() {
+  local backend=$1
+  shift
+  for attempt in {1..60}; do
+    if "$@" >/dev/null 2>&1; then
+      return 0
+    fi
+    sleep 1
+  done
+  echo "Database readiness check failed: $backend" >&2
+  return 1
+}
+
+prepare_backend() {
+  case "$1" in
+    sqlite) return 0 ;;
+    mysql)
+      docker start mysql >/dev/null
+      wait_for_database mysql docker exec mysql mysql --protocol=TCP -h 127.0.0.1 -uroot -p123456 -e 'SELECT 1'
+      ;;
+    postgres)
+      docker start postgres >/dev/null
+      wait_for_database postgres docker exec -e PGPASSWORD=123456 postgres psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'SELECT 1'
+      ;;
+    *) echo "Unknown backend: $1" >&2; return 1 ;;
+  esac
+  sleep 10
+}
+
+orms=(lorm gorm xorm ent sql)
+for backend in sqlite mysql postgres; do
+  for round in 0 1 2; do
+    for offset in 0 1 2 3 4; do
+      orm=${orms[$(((round + offset) % 5))]}
+      prepare_backend "$backend"
+      ORMCRUD_DB="$backend" CGO_ENABLED=1 go test -run '^$' -bench "/${orm}$" -benchmem -benchtime=1s -count=1 -timeout=15m
+    done
+  done
+done
+```
+
+### Summary
+
+Counts below show cases where LORM has the lowest value among the four ORMs.
+Ties count as first place. The native SQL read baseline is excluded from ORM rankings.
+
+| Database | Lowest ns/op | Lowest B/op | Lowest allocs/op |
+| --- | ---: | ---: | ---: |
+| sqlite | 5/10 | 7/10 | 10/10 |
+| mysql | 5/10 | 9/10 | 10/10 |
+| postgres | 7/10 | 7/10 | 10/10 |
 
 ### SQLite
 
 `ns/op`:
 
-| Benchmark | lorm | gorm | xorm | ent | lorm rank | Gap to best |
+| Benchmark | lorm | gorm | xorm | ent | sql | LORM rank |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Create | **252,015** | 298,490 | 338,170 | 260,103 | 1 | 0.00% |
-| ReadByID | **20,366** | 24,706 | 30,231 | 25,980 | 1 | 0.00% |
-| ReadByIDComplex | **22,883** | 26,901 | 32,652 | 29,272 | 1 | 0.00% |
-| UpdateByID | 278,586 | 328,557 | **277,573** | 330,246 | 2 | 0.36% |
-| DeleteByID | 330,649 | 313,611 | 307,297 | **302,728** | 4 | 9.22% |
-| BatchCreate100 | **1,208,006** | 1,315,249 | 2,894,899 | 1,575,225 | 1 | 0.00% |
-| BatchRead100 | **523,365** | 734,031 | 898,918 | 588,354 | 1 | 0.00% |
-| BatchRead100Complex | **802,839** | 996,810 | 1,141,333 | 847,751 | 1 | 0.00% |
-| BatchUpdate100 | 409,773 | 446,832 | **390,940** | 395,562 | 3 | 4.82% |
-| BatchDelete100 | 603,935 | 673,145 | **579,423** | 627,659 | 2 | 4.23% |
+| Create | 290,151 | 326,472 | 296,990 | **274,382** | — | 2 |
+| ReadByID | **20,747** | 25,460 | 30,324 | 26,260 | 17,604 | 1 |
+| ReadByIDComplex | **22,903** | 27,270 | 33,092 | 28,542 | 19,752 | 1 |
+| UpdateByID | 285,200 | 272,557 | **252,635** | 258,959 | — | 4 |
+| DeleteByID | 260,248 | 262,025 | **240,360** | 255,746 | — | 3 |
+| BatchCreate100 | **1,254,397** | 1,374,788 | 3,106,019 | 1,588,841 | — | 1 |
+| BatchRead100 | **527,055** | 752,500 | 911,274 | 592,842 | 509,091 | 1 |
+| BatchRead100Complex | **779,036** | 1,008,535 | 1,163,844 | 846,985 | 745,541 | 1 |
+| BatchUpdate100 | 417,272 | 428,315 | **402,086** | 406,500 | — | 3 |
+| BatchDelete100 | 615,518 | 634,243 | 754,968 | **607,657** | — | 2 |
 
 `B/op`:
 
-| Benchmark | lorm | gorm | xorm | ent | lorm rank | Gap to best |
+| Benchmark | lorm | gorm | xorm | ent | sql | LORM rank |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Create | **5,405** | 10,864 | 6,795 | 7,570 | 1 | 0.00% |
-| ReadByID | **6,103** | 7,405 | 11,512 | 9,025 | 1 | 0.00% |
-| ReadByIDComplex | **7,133** | 8,458 | 12,670 | 10,055 | 1 | 0.00% |
-| UpdateByID | **8,782** | 11,947 | 9,558 | 14,269 | 1 | 0.00% |
-| DeleteByID | **1,472** | 5,718 | 2,817 | 1,927 | 1 | 0.00% |
-| BatchCreate100 | 394,667 | **356,009** | 1,477,469 | 697,136 | 2 | 10.86% |
-| BatchRead100 | **212,275** | 305,978 | 489,158 | 265,966 | 1 | 0.00% |
-| BatchRead100Complex | **317,533** | 412,222 | 608,709 | 372,227 | 1 | 0.00% |
-| BatchUpdate100 | **19,071** | 23,405 | 25,835 | 25,636 | 1 | 0.00% |
-| BatchDelete100 | **11,977** | 17,726 | 23,968 | 19,232 | 1 | 0.00% |
+| Create | **5,532** | 10,901 | 6,810 | 7,602 | — | 1 |
+| ReadByID | 7,449 | **7,443** | 11,543 | 9,060 | 3,139 | 2 |
+| ReadByIDComplex | 8,486 | **8,485** | 12,704 | 10,088 | 4,174 | 2 |
+| UpdateByID | **6,936** | 11,962 | 9,575 | 14,298 | — | 1 |
+| DeleteByID | **1,207** | 5,736 | 2,833 | 1,943 | — | 1 |
+| BatchCreate100 | 368,198 | **356,098** | 1,477,466 | 697,105 | — | 2 |
+| BatchRead100 | **215,589** | 305,923 | 489,209 | 265,973 | 181,120 | 1 |
+| BatchRead100Complex | **320,749** | 412,094 | 608,804 | 372,171 | 286,243 | 1 |
+| BatchUpdate100 | **19,188** | 23,427 | 25,852 | 25,655 | — | 1 |
+| BatchDelete100 | **13,081** | 17,739 | 23,985 | 19,248 | — | 1 |
 
 `allocs/op`:
 
-| Benchmark | lorm | gorm | xorm | ent | lorm rank | Gap to best |
+| Benchmark | lorm | gorm | xorm | ent | sql | LORM rank |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Create | **100** | 155 | 127 | 166 | 1 | 0.00% |
-| ReadByID | 122 | 147 | 287 | 226 | 1 | 0.00% |
-| ReadByIDComplex | 129 | 154 | 294 | 233 | 1 | 0.00% |
-| UpdateByID | 164 | **151** | 210 | 326 | 2 | 8.61% |
-| DeleteByID | **36** | 66 | 51 | 41 | 1 | 0.00% |
-| BatchCreate100 | **6,257** | 7,097 | 49,574 | 11,483 | 1 | 0.00% |
-| BatchRead100 | **4,507** | 6,037 | 11,365 | 6,324 | 1 | 0.00% |
-| BatchRead100Complex | **5,592** | 7,128 | 12,452 | 7,411 | 1 | 0.00% |
-| BatchUpdate100 | **248** | 351 | 403 | 275 | 1 | 0.00% |
-| BatchDelete100 | 129 | 269 | 261 | 158 | 1 | 0.00% |
+| Create | **108** | 155 | 127 | 166 | — | 1 |
+| ReadByID | **122** | 147 | 287 | 226 | 92 | 1 |
+| ReadByIDComplex | **129** | 154 | 294 | 233 | 99 | 1 |
+| UpdateByID | **110** | 151 | 210 | 326 | — | 1 |
+| DeleteByID | **24** | 66 | 51 | 41 | — | 1 |
+| BatchCreate100 | **6,341** | 7,097 | 49,574 | 11,483 | — | 1 |
+| BatchRead100 | **4,412** | 6,037 | 11,365 | 6,323 | 4,280 | 1 |
+| BatchRead100Complex | **5,497** | 7,126 | 12,453 | 7,409 | 5,364 | 1 |
+| BatchUpdate100 | **212** | 351 | 403 | 275 | — | 1 |
+| BatchDelete100 | **128** | 269 | 261 | 158 | — | 1 |
 
 ### MySQL
 
 `ns/op`:
 
-| Benchmark | lorm | gorm | xorm | ent | lorm rank | Gap to best |
+| Benchmark | lorm | gorm | xorm | ent | sql | LORM rank |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Create | **813,586** | 1,019,484 | 957,907 | 878,117 | 1 | 0.00% |
-| ReadByID | **251,329** | 255,958 | 260,688 | 261,192 | 1 | 0.00% |
-| ReadByIDComplex | **253,863** | 254,349 | 254,338 | 261,335 | 1 | 0.00% |
-| UpdateByID | **848,445** | 1,093,546 | 883,750 | 1,272,905 | 1 | 0.00% |
-| DeleteByID | 765,645 | 888,310 | **751,124** | 770,066 | 2 | 1.93% |
-| BatchCreate100 | **6,929,813** | 7,318,879 | 7,710,617 | 7,705,074 | 1 | 0.00% |
-| BatchRead100 | **1,221,528** | 2,025,584 | 1,839,542 | 1,439,332 | 1 | 0.00% |
-| BatchRead100Complex | **2,104,338** | 2,596,185 | 2,637,094 | 2,296,573 | 1 | 0.00% |
-| BatchUpdate100 | **5,055,485** | 5,752,827 | 5,545,599 | 5,460,566 | 1 | 0.00% |
-| BatchDelete100 | **4,013,751** | 4,530,486 | 4,110,886 | 4,293,134 | 1 | 0.00% |
+| Create | 1,018,557 | 1,235,534 | **927,836** | 1,020,850 | — | 2 |
+| ReadByID | **340,638** | 343,574 | 358,787 | 362,558 | 344,020 | 1 |
+| ReadByIDComplex | **345,680** | 348,600 | 358,587 | 359,541 | 344,275 | 1 |
+| UpdateByID | **1,013,887** | 1,139,664 | 1,018,601 | 1,382,811 | — | 1 |
+| DeleteByID | 959,663 | 1,209,540 | **946,371** | 989,371 | — | 2 |
+| BatchCreate100 | **8,199,464** | 8,801,430 | 8,879,960 | 8,418,599 | — | 1 |
+| BatchRead100 | 2,383,028 | 2,099,145 | 2,315,059 | **2,046,038** | 1,099,137 | 4 |
+| BatchRead100Complex | **2,523,970** | 2,671,967 | 3,453,823 | 2,681,581 | 1,602,308 | 1 |
+| BatchUpdate100 | 5,698,050 | 5,944,318 | 5,808,724 | **5,697,007** | — | 2 |
+| BatchDelete100 | 4,513,705 | 5,207,487 | 4,476,493 | **4,444,752** | — | 3 |
 
 `B/op`:
 
-| Benchmark | lorm | gorm | xorm | ent | lorm rank | Gap to best |
+| Benchmark | lorm | gorm | xorm | ent | sql | LORM rank |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Create | **7,211** | 11,192 | 7,806 | 8,990 | 1 | 0.00% |
-| ReadByID | **5,976** | 7,337 | 11,123 | 9,427 | 1 | 0.00% |
-| ReadByIDComplex | **6,531** | 7,902 | 11,957 | 10,558 | 1 | 0.00% |
-| UpdateByID | **10,656** | 13,791 | 11,162 | 16,541 | 1 | 0.00% |
-| DeleteByID | **1,543** | 5,743 | 2,888 | 2,004 | 1 | 0.00% |
-| BatchCreate100 | 578,384 | **538,349** | 1,578,807 | 874,045 | 2 | 7.44% |
-| BatchRead100 | **165,139** | 258,242 | 433,690 | 276,295 | 1 | 0.00% |
-| BatchRead100Complex | **224,769** | 318,592 | 520,669 | 391,095 | 1 | 0.00% |
-| BatchUpdate100 | **28,471** | 32,786 | 34,985 | 34,994 | 1 | 0.00% |
-| BatchDelete100 | **19,686** | 25,379 | 31,674 | 26,936 | 1 | 0.00% |
+| Create | **6,940** | 11,191 | 7,807 | 8,990 | — | 1 |
+| ReadByID | **7,276** | 7,329 | 11,107 | 9,421 | 2,980 | 1 |
+| ReadByIDComplex | **7,838** | 7,893 | 11,937 | 10,546 | 3,538 | 1 |
+| UpdateByID | **8,790** | 13,817 | 11,162 | 16,500 | — | 1 |
+| DeleteByID | **1,262** | 5,740 | 2,889 | 2,002 | — | 1 |
+| BatchCreate100 | 551,470 | **537,328** | 1,578,667 | 873,669 | — | 2 |
+| BatchRead100 | **168,257** | 258,372 | 433,806 | 276,213 | 134,102 | 1 |
+| BatchRead100Complex | **228,010** | 318,639 | 520,609 | 391,151 | 193,588 | 1 |
+| BatchUpdate100 | **28,569** | 32,790 | 34,973 | 35,013 | — | 1 |
+| BatchDelete100 | **20,775** | 25,380 | 31,674 | 26,936 | — | 1 |
 
 `allocs/op`:
 
-| Benchmark | lorm | gorm | xorm | ent | lorm rank | Gap to best |
+| Benchmark | lorm | gorm | xorm | ent | sql | LORM rank |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Create | **128** | 162 | 131 | 179 | 1 | 0.00% |
-| ReadByID | **90** | 116 | 229 | 202 | 1 | 0.00% |
-| ReadByIDComplex | **97** | 123 | 236 | 209 | 1 | 0.00% |
-| UpdateByID | 193 | **178** | 227 | 325 | 2 | 8.43% |
-| DeleteByID | **39** | 66 | 54 | 45 | 1 | 0.00% |
-| BatchCreate100 | **8,655** | 9,476 | 49,574 | 13,270 | 1 | 0.00% |
-| BatchRead100 | **3,484** | 5,010 | 10,513 | 6,103 | 1 | 0.00% |
-| BatchRead100Complex | **4,576** | 6,107 | 11,609 | 7,197 | 1 | 0.00% |
-| BatchUpdate100 | **277** | 378 | 420 | 301 | 1 | 0.00% |
-| BatchDelete100 | **134** | 272 | 266 | 163 | 1 | 0.00% |
+| Create | **124** | 162 | 131 | 179 | — | 1 |
+| ReadByID | **90** | 116 | 229 | 202 | 60 | 1 |
+| ReadByIDComplex | **97** | 123 | 236 | 209 | 67 | 1 |
+| UpdateByID | **139** | 178 | 227 | 324 | — | 1 |
+| DeleteByID | **27** | 66 | 54 | 45 | — | 1 |
+| BatchCreate100 | **8,735** | 9,471 | 49,572 | 13,268 | — | 1 |
+| BatchRead100 | **3,388** | 5,012 | 10,514 | 6,102 | 3,258 | 1 |
+| BatchRead100Complex | **4,482** | 6,108 | 11,611 | 7,198 | 4,349 | 1 |
+| BatchUpdate100 | **241** | 378 | 420 | 301 | — | 1 |
+| BatchDelete100 | **133** | 272 | 266 | 163 | — | 1 |
 
 ### PostgreSQL
 
 `ns/op`:
 
-| Benchmark | lorm | gorm | xorm | ent | lorm rank | Gap to best |
+| Benchmark | lorm | gorm | xorm | ent | sql | LORM rank |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Create | 844,910 | 1,183,252 | 932,022 | **821,597** | 2 | 2.84% |
-| ReadByID | **135,021** | 137,157 | 145,584 | 141,350 | 1 | 0.00% |
-| ReadByIDComplex | **134,513** | 137,986 | 144,760 | 139,264 | 1 | 0.00% |
-| UpdateByID | **864,272** | 1,025,507 | 1,108,039 | 1,162,746 | 1 | 0.00% |
-| DeleteByID | 821,153 | 996,480 | 839,258 | **774,647** | 2 | 6.00% |
-| BatchCreate100 | 6,428,797 | **5,594,340** | 8,263,492 | 7,090,537 | 2 | 14.92% |
-| BatchRead100 | **663,685** | 931,042 | 1,168,889 | 759,619 | 1 | 0.00% |
-| BatchRead100Complex | **943,754** | 1,252,891 | 1,494,433 | 1,097,075 | 1 | 0.00% |
-| BatchUpdate100 | **1,239,973** | 1,373,150 | 1,446,940 | 1,269,617 | 1 | 0.00% |
-| BatchDelete100 | **1,109,514** | 1,381,718 | 1,139,948 | 1,252,851 | 1 | 0.00% |
+| Create | **1,001,632** | 1,568,542 | 1,029,638 | 1,016,213 | — | 1 |
+| ReadByID | **175,089** | 175,557 | 184,341 | 178,251 | 176,518 | 1 |
+| ReadByIDComplex | **168,532** | 179,623 | 176,683 | 171,078 | 176,304 | 1 |
+| UpdateByID | **1,085,911** | 1,384,987 | 1,457,063 | 1,828,850 | — | 1 |
+| DeleteByID | 1,080,122 | 1,634,864 | 1,006,832 | **998,425** | — | 3 |
+| BatchCreate100 | **7,501,934** | 7,524,990 | 8,086,678 | 7,740,227 | — | 1 |
+| BatchRead100 | **848,569** | 2,257,351 | 1,345,703 | 934,096 | 1,873,608 | 1 |
+| BatchRead100Complex | **1,181,550** | 2,440,759 | 1,727,187 | 1,289,186 | 2,030,984 | 1 |
+| BatchUpdate100 | 1,426,307 | 1,881,131 | 1,787,292 | **1,334,312** | — | 2 |
+| BatchDelete100 | 1,296,893 | 1,814,404 | **1,185,373** | 1,289,637 | — | 3 |
 
 `B/op`:
 
-| Benchmark | lorm | gorm | xorm | ent | lorm rank | Gap to best |
+| Benchmark | lorm | gorm | xorm | ent | sql | LORM rank |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Create | **7,594** | 11,949 | 9,225 | 8,764 | 1 | 0.00% |
-| ReadByID | **7,062** | 7,705 | 12,096 | 9,801 | 1 | 0.00% |
-| ReadByIDComplex | **7,911** | 8,562 | 13,207 | 11,194 | 1 | 0.00% |
-| UpdateByID | **10,346** | 12,862 | 11,962 | 16,083 | 1 | 0.00% |
-| DeleteByID | **1,560** | 5,697 | 2,977 | 1,901 | 1 | 0.00% |
-| BatchCreate100 | 837,355 | **795,884** | 2,021,362 | 1,134,928 | 2 | 5.21% |
-| BatchRead100 | **206,539** | 298,294 | 465,968 | 316,662 | 1 | 0.00% |
-| BatchRead100Complex | **293,743** | 386,201 | 580,452 | 459,490 | 1 | 0.00% |
-| BatchUpdate100 | **45,065** | 47,531 | 54,931 | 49,853 | 1 | 0.00% |
-| BatchDelete100 | **36,632** | 40,954 | 50,176 | 43,199 | 1 | 0.00% |
+| Create | **7,207** | 11,911 | 9,208 | 8,752 | — | 1 |
+| ReadByID | 7,606 | **7,459** | 11,840 | 9,562 | 3,098 | 2 |
+| ReadByIDComplex | 8,441 | **8,319** | 12,954 | 10,946 | 3,936 | 2 |
+| UpdateByID | **8,431** | 12,863 | 11,960 | 15,907 | — | 1 |
+| DeleteByID | **1,215** | 5,698 | 2,978 | 1,901 | — | 1 |
+| BatchCreate100 | 809,382 | **794,949** | 2,021,142 | 1,134,305 | — | 2 |
+| BatchRead100 | **208,658** | 298,291 | 465,722 | 316,429 | 173,268 | 1 |
+| BatchRead100Complex | **295,907** | 386,060 | 580,295 | 458,896 | 260,701 | 1 |
+| BatchUpdate100 | **43,627** | 47,504 | 54,946 | 49,867 | — | 1 |
+| BatchDelete100 | **37,074** | 40,961 | 50,174 | 43,203 | — | 1 |
 
 `allocs/op`:
 
-| Benchmark | lorm | gorm | xorm | ent | lorm rank | Gap to best |
+| Benchmark | lorm | gorm | xorm | ent | sql | LORM rank |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Create | **115** | 152 | 172 | 179 | 1 | 0.00% |
-| ReadByID | 107 | 130 | 261 | 217 | 1 | 0.00% |
-| ReadByIDComplex | 114 | 137 | 268 | 224 | 1 | 0.00% |
-| UpdateByID | 167 | **147** | 255 | 329 | 2 | 13.61% |
-| DeleteByID | **36** | 60 | 57 | 40 | 1 | 0.00% |
-| BatchCreate100 | **7,508** | 8,344 | 53,274 | 14,026 | 1 | 0.00% |
-| BatchRead100 | **3,915** | 5,441 | 10,564 | 6,630 | 1 | 0.00% |
-| BatchRead100Complex | **5,008** | 6,537 | 11,662 | 7,727 | 1 | 0.00% |
-| BatchUpdate100 | **277** | 372 | 654 | 408 | 1 | 0.00% |
-| BatchDelete100 | **147** | 279 | 482 | 270 | 1 | 0.00% |
+| Create | **108** | 150 | 171 | 178 | — | 1 |
+| ReadByID | **104** | 129 | 260 | 216 | 73 | 1 |
+| ReadByIDComplex | **111** | 136 | 267 | 223 | 80 | 1 |
+| UpdateByID | **111** | 147 | 254 | 327 | — | 1 |
+| DeleteByID | **23** | 60 | 57 | 40 | — | 1 |
+| BatchCreate100 | **7,582** | 8,337 | 53,273 | 14,020 | — | 1 |
+| BatchRead100 | **3,816** | 5,439 | 10,563 | 6,629 | 3,682 | 1 |
+| BatchRead100Complex | **4,911** | 6,536 | 11,661 | 7,727 | 4,779 | 1 |
+| BatchUpdate100 | **237** | 372 | 653 | 408 | — | 1 |
+| BatchDelete100 | **143** | 279 | 482 | 270 | — | 1 |
 
-## Summary
-
-- SQLite `ns/op`: `lorm` ranks first in 6 of 10 cases.
-- MySQL `ns/op`: `lorm` ranks first in 9 of 10 cases.
-- PostgreSQL `ns/op`: `lorm` ranks first in 7 of 10 cases.
-- `B/op`: `lorm` has the lowest allocation bytes in 9 of 10 cases on each backend.
-- `allocs/op`: `lorm` has the lowest allocation count in 9 of 10 cases on each backend.
+These results describe this environment and workload. Repeat the benchmarks on
+your target system before drawing conclusions about other deployments.

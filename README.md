@@ -304,6 +304,8 @@ type Account struct {
 
 For domain types requiring custom DB representations, implement standard `sql.Scanner` and `driver.Valuer` (`lorm.ScannerValuer`).
 
+Model and column queries reuse scalar scan adapters within each result set. The same path is used for every database driver; generated models need no changes. Existing `sql.Scanner` implementations and types outside the scalar fast path retain native scanning behavior.
+
 ### 6. Full-Table Write Restrictions
 
 `Update.Exec` and `Delete.Exec` reject statements without a restrictive `WHERE` clause by default. Call `AllowGlobalWrite()` explicitly for full-table updates or deletes:
@@ -323,17 +325,17 @@ _, err := engine.Update[*User]().
 
 ## 📊 Benchmarks
 
-The recorded CRUD comparison covers LORM, GORM, XORM, and Ent on SQLite, MySQL, and PostgreSQL. Results were collected on August 21, 2026 with Go 1.27.0 on `darwin/arm64` (Apple M1 Pro). Each value is the median of three independent rounds.
+The recorded CRUD comparison covers LORM, GORM, XORM, and Ent on SQLite, MySQL, and PostgreSQL. Results were collected on December 3, 2026 with Go 1.27.4 on `darwin/arm64` (Apple M1 Pro). Each value is the median of three independent rounds.
 
 The table counts cases where LORM had the lowest value among the four ORMs. Each backend has 10 cases covering single-row and 100-row operations, including JSON reads.
 
 | Metric | SQLite | MySQL | PostgreSQL |
 | :--- | ---: | ---: | ---: |
-| Time per operation (`ns/op`) | 6/10 | 9/10 | 7/10 |
-| Allocated bytes per operation (`B/op`) | 9/10 | 9/10 | 9/10 |
-| Allocations per operation (`allocs/op`) | 9/10 | 9/10 | 9/10 |
+| Time per operation (`ns/op`) | 5/10 | 5/10 | 7/10 |
+| Allocated bytes per operation (`B/op`) | 7/10 | 9/10 | 7/10 |
+| Allocations per operation (`allocs/op`) | 10/10 | 10/10 | 10/10 |
 
-See the [full results and reproduction commands](benchmarks/orm-crud/README.md) for individual measurements. The [SQL rendering experiment](benchmarks/sql-rendering/README.md) measures query construction separately from database execution.
+See the [full results and reproduction commands](benchmarks/orm-crud/README.md) for individual measurements.
 
 ---
 

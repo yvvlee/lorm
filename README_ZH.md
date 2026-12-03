@@ -323,17 +323,17 @@ _, err := engine.Update[*User]().
 
 ## 📊 性能基准测试
 
-CRUD 测试对比 LORM、GORM、XORM 和 Ent，覆盖 SQLite、MySQL 和 PostgreSQL。结果记录于 2026 年 8 月 21 日，环境为 Go 1.27.0、`darwin/arm64`（Apple M1 Pro），取三轮独立测试的中位数。
+CRUD 测试对比 LORM、GORM、XORM 和 Ent，覆盖 SQLite、MySQL 和 PostgreSQL。结果记录于 2026 年 12 月 3 日，环境为 Go 1.27.4、`darwin/arm64`（Apple M1 Pro），取三轮独立测试的中位数。
 
 下表统计 LORM 在四个 ORM 中指标最低的用例数。每种数据库包含 10 个用例，覆盖单行、100 行批量操作及 JSON 读取。
 
 | 指标 | SQLite | MySQL | PostgreSQL |
 | :--- | ---: | ---: | ---: |
-| 单次操作耗时（`ns/op`） | 6/10 | 9/10 | 7/10 |
-| 单次操作分配字节数（`B/op`） | 9/10 | 9/10 | 9/10 |
-| 单次操作分配次数（`allocs/op`） | 9/10 | 9/10 | 9/10 |
+| 单次操作耗时（`ns/op`） | 5/10 | 5/10 | 7/10 |
+| 单次操作分配字节数（`B/op`） | 7/10 | 9/10 | 7/10 |
+| 单次操作分配次数（`allocs/op`） | 10/10 | 10/10 | 10/10 |
 
-各用例数据和复跑命令见[完整报告](benchmarks/orm-crud/README.md)。[SQL 构建实验](benchmarks/sql-rendering/README.md)单独测量查询构建开销，与数据库执行耗时区分。
+各用例数据和复跑命令见[完整报告](benchmarks/orm-crud/README.md)。
 
 ---
 
