@@ -747,6 +747,8 @@ When updating via `Update.SetModel(product)`:
 
 LORM's `lorm.Repository[T]` encapsulates common single-table operations (`Get`, `GetByField`, `Lock`, `Exist`, `Insert`, `InsertAll`, `Update`, `UpdateMap`, `Delete`, `DeleteByField`).
 
+Use `QueryStmt()`, `InsertStmt()`, `UpdateStmt()`, or `DeleteStmt()` to build a custom statement for the repository's model. Each call returns an independent statement without executing SQL.
+
 ### Recommended Repository Implementation
 
 ```go
@@ -783,7 +785,7 @@ func NewUserRepository(engine *lorm.Engine) *UserRepositoryImpl {
 // 3. Implement custom query methods
 func (r *UserRepositoryImpl) FindAdults(ctx context.Context, page, size uint64) ([]*model.User, uint64, error) {
   var u model.User
-  return r.Engine().Query[*model.User]().
+  return r.QueryStmt().
     Where(builder.Gte(u.LormCols().Age(), 18)).
     Desc(u.LormCols().ID()).
     Page(ctx, page, size)

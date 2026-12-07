@@ -748,6 +748,8 @@ type Product struct {
 
 `lorm.Repository[T]` 封装了常用的单表数据访问方法（`Get`、`GetByField`、`Lock`、`Exist`、`Insert`、`InsertAll`、`Update`、`UpdateMap`、`Delete`、`DeleteByField`）。
 
+使用 `QueryStmt()`、`InsertStmt()`、`UpdateStmt()`、`DeleteStmt()` 为仓库模型构建自定义语句。每次调用返回独立的语句对象，不会执行 SQL。
+
 ### 推荐的 Repository 落地结构
 
 ```go
@@ -784,7 +786,7 @@ func NewUserRepository(engine *lorm.Engine) *UserRepositoryImpl {
 // 3. 实现自定义业务查询方法
 func (r *UserRepositoryImpl) FindAdults(ctx context.Context, page, size uint64) ([]*model.User, uint64, error) {
   var u model.User
-  return r.Engine().Query[*model.User]().
+  return r.QueryStmt().
     Where(builder.Gte(u.LormCols().Age(), 18)).
     Desc(u.LormCols().ID()).
     Page(ctx, page, size)

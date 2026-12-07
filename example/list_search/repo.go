@@ -70,7 +70,7 @@ func (r *ProductRepo) SearchPage(ctx context.Context, query Query, pagination Pa
 	cols := p.LormCols()
 	// try skips nil pointers and composes with And.
 	// Page shares these filters between the count and row queries.
-	items, total, err := r.Engine().Query[*Product]().
+	items, total, err := r.QueryStmt().
 		Where(builder.And{
 			try.Equal(cols.Name(), query.Name),
 			try.Equal(cols.Category(), query.Category),
