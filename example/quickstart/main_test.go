@@ -29,11 +29,11 @@ func TestQuickstartFlow(t *testing.T) {
 	_, err = engine.Insert[*User]().AddModel(bob).Exec(ctx)
 	assert.NoError(t, err)
 
-	loadedAlice, ok, err := engine.Query[*User]().
+	loadedAlice, err := engine.Query[*User]().
 		Where(builder.Eq{u.LormCols().Email(): "alice@example.com"}).
 		Get(ctx)
 	assert.NoError(t, err)
-	assert.True(t, ok)
+	assert.NotNil(t, loadedAlice)
 	assert.Equal(t, "Alice", loadedAlice.Name)
 
 	_, err = engine.Update[*User]().

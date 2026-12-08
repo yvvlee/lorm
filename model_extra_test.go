@@ -9,7 +9,7 @@ import (
 )
 
 func TestGeneratedInsertHookTransformsFields(t *testing.T) {
-	m := &Test{
+	m := &fixtureModel{
 		Int:      7,
 		Str:      "insert-data",
 		IntSlice: []int{1, 2, 3},
@@ -42,7 +42,7 @@ func TestGeneratedInsertHookTransformsFields(t *testing.T) {
 }
 
 func TestGeneratedModelLormFieldPtr(t *testing.T) {
-	m := &Test{}
+	m := &fixtureModel{}
 
 	assert.Same(t, &m.Str, m.LormFieldPtr("str"))
 	assert.Nil(t, m.LormFieldPtr("missing"))
@@ -57,13 +57,13 @@ func TestGeneratedModelLormFieldPtr(t *testing.T) {
 }
 
 func TestGeneratedInsertPlansShareReadOnlyColumns(t *testing.T) {
-	firstZero := new(Test).LormBeforeInsert(time.Time{})
-	secondZero := new(Test).LormBeforeInsert(time.Time{})
+	firstZero := new(fixtureModel).LormBeforeInsert(time.Time{})
+	secondZero := new(fixtureModel).LormBeforeInsert(time.Time{})
 	require.NotEmpty(t, firstZero.Columns)
 	require.Same(t, &firstZero.Columns[0], &secondZero.Columns[0])
 
-	firstSet := (&Test{ID: 1}).LormBeforeInsert(time.Time{})
-	secondSet := (&Test{ID: 2}).LormBeforeInsert(time.Time{})
+	firstSet := (&fixtureModel{ID: 1}).LormBeforeInsert(time.Time{})
+	secondSet := (&fixtureModel{ID: 2}).LormBeforeInsert(time.Time{})
 	require.NotEmpty(t, firstSet.Columns)
 	require.Same(t, &firstSet.Columns[0], &secondSet.Columns[0])
 	require.NotSame(t, &firstZero.Columns[0], &firstSet.Columns[0])
@@ -84,7 +84,7 @@ func TestHooklessInsertPlansShareColumns(t *testing.T) {
 }
 
 func TestGeneratedFieldsWithAliasDoesNotMutateDefault(t *testing.T) {
-	m := &Test{}
+	m := &fixtureModel{}
 
 	a := m.LormCols().WithAlias("a")
 	b := m.LormCols().WithAlias("b")

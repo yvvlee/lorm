@@ -65,7 +65,7 @@ func (m *testCompositePrimaryKeyModel) LormModelDescriptor() *ModelDescriptor {
 func TestSelectIDRequiresSingleColumnPrimaryKey(t *testing.T) {
 	e := &Engine{config: &Config{}}
 
-	_, _, err := e.Query[*testNoPrimaryKeyModel]().ID(1).Get(context.TODO())
+	_, err := e.Query[*testNoPrimaryKeyModel]().ID(1).Get(context.TODO())
 	assert.ErrorContains(t, err, "single-column primary keys")
 
 	_, err = e.Query[*testCompositePrimaryKeyModel]().ID(1).Exist(context.TODO())

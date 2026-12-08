@@ -28,14 +28,12 @@ func TestSingleResultQueriesReturnCloseErrors(t *testing.T) {
 			return err
 		}},
 		{"get_ordered", []string{"id", "name"}, []driver.Value{int64(1), "name"}, func(t *testing.T, e *Engine) error {
-			value, found, err := e.Query[*orderedScanCoverageModel]().Get(context.Background())
-			require.False(t, found)
+			value, err := e.Query[*orderedScanCoverageModel]().Get(context.Background())
 			require.Nil(t, value)
 			return err
 		}},
 		{"get_named", []string{"id", "name"}, []driver.Value{int64(1), "name"}, func(t *testing.T, e *Engine) error {
-			value, found, err := e.Query[*orderedScanCoverageModel]().Select("id", "name").Get(context.Background())
-			require.False(t, found)
+			value, err := e.Query[*orderedScanCoverageModel]().Select("id", "name").Get(context.Background())
 			require.Nil(t, value)
 			return err
 		}},

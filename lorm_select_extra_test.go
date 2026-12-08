@@ -145,7 +145,7 @@ func TestSelectRejectsWrongModelNewType(t *testing.T) {
 	recorder.QueueQueryRows([]string{"id"}, []driver.Value{int64(1)})
 	engine := newScriptedEngine(t, recorder)
 
-	_, _, err := engine.Query[*wrongNewModel]().
+	_, err := engine.Query[*wrongNewModel]().
 		Select("id").
 		From("wrong_models").
 		Get(context.Background())
@@ -160,9 +160,9 @@ func TestSelectUsesOrderedScannerOnlyForDefaultProjection(t *testing.T) {
 		recorder.QueueQueryRows([]string{"id", "name"}, []driver.Value{int64(1), "alice"})
 		engine := newScriptedEngine(t, recorder)
 
-		model, ok, err := engine.Query[*orderedScanCoverageModel]().Get(context.Background())
+		model, err := engine.Query[*orderedScanCoverageModel]().Get(context.Background())
 		require.NoError(t, err)
-		require.True(t, ok)
+		require.NotNil(t, model)
 		assert.EqualValues(t, 1, model.ID)
 		assert.Equal(t, "alice", model.Name)
 		assert.Equal(t, 1, orderedScanCoverageCalls)
@@ -176,11 +176,11 @@ func TestSelectUsesOrderedScannerOnlyForDefaultProjection(t *testing.T) {
 		recorder.QueueQueryRows([]string{"name", "id"}, []driver.Value{"bob", int64(2)})
 		engine := newScriptedEngine(t, recorder)
 
-		model, ok, err := engine.Query[*orderedScanCoverageModel]().
+		model, err := engine.Query[*orderedScanCoverageModel]().
 			Select("name", "id").
 			Get(context.Background())
 		require.NoError(t, err)
-		require.True(t, ok)
+		require.NotNil(t, model)
 		assert.EqualValues(t, 2, model.ID)
 		assert.Equal(t, "bob", model.Name)
 		assert.Zero(t, orderedScanCoverageCalls)
@@ -194,11 +194,10 @@ func TestSelectModelGetAndFindCoverage(t *testing.T) {
 		recorder.QueueQueryRows([]string{"id", "group"}, []driver.Value{int64(3), "ops"})
 		engine := newScriptedEngine(t, recorder)
 
-		model, ok, err := engine.Query[*reservedWordModel]().
+		model, err := engine.Query[*reservedWordModel]().
 			Where(builder.Eq{"group": "ops"}).
 			Get(context.Background())
 		require.NoError(t, err)
-		require.True(t, ok)
 		require.NotNil(t, model)
 		assert.EqualValues(t, 3, model.ID)
 		assert.Equal(t, "ops", model.Group)
@@ -233,12 +232,12 @@ func TestSelectModelGetAndFindCoverage(t *testing.T) {
 		recorder.QueueQueryRows([]string{"id", "group"}, []driver.Value{int64(4), "ops"})
 		engine := newScriptedEngine(t, recorder)
 
-		model, ok, err := engine.Query[*reservedWordModel]().
+		model, err := engine.Query[*reservedWordModel]().
 			Select("id").
 			RemoveColumns().
 			Get(context.Background())
 		require.NoError(t, err)
-		require.True(t, ok)
+		require.NotNil(t, model)
 		assert.EqualValues(t, 4, model.ID)
 		assert.Equal(t, "ops", model.Group)
 

@@ -14,8 +14,8 @@ import (
 )
 
 func TestInsertAllEmpty(t *testing.T) {
-	var models []*Test
-	rows, err := (&Engine{config: &Config{}}).Insert[*Test]().AddModels(models...).Exec(context.TODO())
+	var models []*fixtureModel
+	rows, err := (&Engine{config: &Config{}}).Insert[*fixtureModel]().AddModels(models...).Exec(context.TODO())
 	assert.NoError(t, err)
 	assert.EqualValues(t, 0, rows)
 }
@@ -28,7 +28,7 @@ func TestInsertStmtInternalBuilderWrappers(t *testing.T) {
 				Escaper:           names.NoEscaper,
 			},
 		},
-	}).Insert[*Test]().
+	}).Insert[*fixtureModel]().
 		Prefix("WITH audit AS ?", 0).
 		PrefixExpr(builder.Expr("/* insert */")).
 		columns("id", "str").
@@ -112,9 +112,9 @@ func TestInsertExecWithReturningCoverage(t *testing.T) {
 func TestInsertRequireIDBackfillUsesTransactionAndSharedTime(t *testing.T) {
 	recorder := newCaptureSQLRecorder()
 	engine := newCaptureSQLEngine(t, recorder, false, testLogger{})
-	models := []*Test{{Str: "first"}, {Str: "second"}}
+	models := []*fixtureModel{{Str: "first"}, {Str: "second"}}
 
-	rowsAffected, err := engine.Insert[*Test]().
+	rowsAffected, err := engine.Insert[*fixtureModel]().
 		BatchSize(10).
 		RequireIDBackfill().
 		AddModels(models...).

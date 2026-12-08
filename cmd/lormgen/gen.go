@@ -454,6 +454,10 @@ func (g *Generator) extractFile(pkg *packages.Package, file *ast.File) (*lorm.Fi
 					if extractErr != nil {
 						return false
 					}
+					if err := g.validateColumnNames(pkg, file, structInfo.Name); err != nil {
+						extractErr = err
+						return false
+					}
 					if err := validateModelDescriptor(structInfo); err != nil {
 						extractErr = err
 						return false
@@ -750,10 +754,10 @@ func validateModelDescriptor(model *lorm.ModelDescriptor) error {
 		}
 		columns[field.DBField] = field.FullName
 		if field.Name == "All" || field.Name == "WithAlias" {
-			return fmt.Errorf("model %s field %s conflicts with generated method %s_Fields.%s", model.Name, field.FullName, model.Name, field.Name)
+			return fmt.Errorf("model %s field %s conflicts with generated method lormFields_%s.%s", model.Name, field.FullName, model.Name, field.Name)
 		}
 		if previous, exists := accessors[field.Name]; exists {
-			return fmt.Errorf("model %s fields %s and %s generate the same column accessor %s_Fields.%s", model.Name, previous, field.FullName, model.Name, field.Name)
+			return fmt.Errorf("model %s fields %s and %s generate the same column accessor lormFields_%s.%s", model.Name, previous, field.FullName, model.Name, field.Name)
 		}
 		accessors[field.Name] = field.FullName
 		root, _, _ := strings.Cut(field.FullName, ".")
@@ -1198,4 +1202,22 @@ func (g *Generator) warnStale(source string) {
 	if err == nil && bytes.HasPrefix(content, []byte(generatedHeader)) {
 		fmt.Fprintf(os.Stderr, "Warning: %s no longer declares models; review stale generated file %s\n", source, path)
 	}
+}
+
+// Ignore only this source's generated output so regeneration remains idempotent.
+func (g *Generator) validateColumnNames(pkg *packages.Package, file *ast.File, model string) error {
+	source := g.fileSet.Position(file.Pos()).Filename
+	output := filepath.Clean(g.generatedFilePath(source))
+	for _, name := range []string{model + "_Cols", "lormFields_" + model, "default_lormFields_" + model} {
+		obj := pkg.Types.Scope().Lookup(name)
+		if obj == nil {
+			continue
+		}
+		position := g.fileSet.Position(obj.Pos())
+		if filepath.Clean(position.Filename) == output {
+			continue
+		}
+		return fmt.Errorf("model %s generated name %s conflicts with declaration at %s", model, name, position)
+	}
+	return nil
 }

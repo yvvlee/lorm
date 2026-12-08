@@ -168,11 +168,15 @@ func main() {
 	// Auto-increment ID is automatically backfilled into newUser.ID
 
 	// --- 2. Query with Type-Safe Column Accessors ---
-	user, found, err := engine.Query[*User]().
+	user, err := engine.Query[*User]().
 		Where(builder.Eq{u.LormCols().Email(): "alice@example.com"}).
 		Get(ctx)
-	if err != nil || !found {
-		log.Printf("user not found or error: %v", err)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if user == nil {
+		log.Println("user not found")
+		return
 	}
 
 	// --- 3. Partial Update ---

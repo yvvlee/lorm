@@ -153,53 +153,61 @@ func (m *Report) LormModelDescriptor() *lorm.ModelDescriptor {
 	return _lorm_file_model_5b017786_Report_model_descriptor
 }
 
-func (m *Report) LormCols() *Report_Fields {
-	return default_Report_Fields
+// Report_Cols returns the shared default column accessors.
+// Parameters: none.
+// Returns: column accessors; WithAlias creates an independent copy.
+// Throws: none.
+func Report_Cols() *lormFields_Report {
+	return default_lormFields_Report
 }
 
-var default_Report_Fields = new(Report_Fields)
+func (m *Report) LormCols() *lormFields_Report {
+	return Report_Cols()
+}
 
-type Report_Fields struct {
+var default_lormFields_Report = new(lormFields_Report)
+
+type lormFields_Report struct {
 	alias string
 }
 
-func (f *Report_Fields) WithAlias(alias string) *Report_Fields {
-	o := new(Report_Fields)
+func (f *lormFields_Report) WithAlias(alias string) *lormFields_Report {
+	o := new(lormFields_Report)
 	o.alias = alias
 	return o
 }
-func (f *Report_Fields) ID() string {
+func (f *lormFields_Report) ID() string {
 	if f.alias == "" {
 		return "id"
 	}
 	return f.alias + ".id"
 }
-func (f *Report_Fields) Title() string {
+func (f *lormFields_Report) Title() string {
 	if f.alias == "" {
 		return "title"
 	}
 	return f.alias + ".title"
 }
-func (f *Report_Fields) Scores() string {
+func (f *lormFields_Report) Scores() string {
 	if f.alias == "" {
 		return "scores"
 	}
 	return f.alias + ".scores"
 }
-func (f *Report_Fields) CreatedAt() string {
+func (f *lormFields_Report) CreatedAt() string {
 	if f.alias == "" {
 		return "created_at"
 	}
 	return f.alias + ".created_at"
 }
-func (f *Report_Fields) UpdatedAt() string {
+func (f *lormFields_Report) UpdatedAt() string {
 	if f.alias == "" {
 		return "updated_at"
 	}
 	return f.alias + ".updated_at"
 }
 
-func (f *Report_Fields) All() []string {
+func (f *lormFields_Report) All() []string {
 	return []string{
 		f.ID(),
 		f.Title(),

@@ -60,53 +60,61 @@ func (m *UserAddress) LormModelDescriptor() *lorm.ModelDescriptor {
 	return _lorm_file_user_address_699c3683_UserAddress_model_descriptor
 }
 
-func (m *UserAddress) LormCols() *UserAddress_Fields {
-	return default_UserAddress_Fields
+// UserAddress_Cols returns the shared default column accessors.
+// Parameters: none.
+// Returns: column accessors; WithAlias creates an independent copy.
+// Throws: none.
+func UserAddress_Cols() *lormFields_UserAddress {
+	return default_lormFields_UserAddress
 }
 
-var default_UserAddress_Fields = new(UserAddress_Fields)
+func (m *UserAddress) LormCols() *lormFields_UserAddress {
+	return UserAddress_Cols()
+}
 
-type UserAddress_Fields struct {
+var default_lormFields_UserAddress = new(lormFields_UserAddress)
+
+type lormFields_UserAddress struct {
 	alias string
 }
 
-func (f *UserAddress_Fields) WithAlias(alias string) *UserAddress_Fields {
-	o := new(UserAddress_Fields)
+func (f *lormFields_UserAddress) WithAlias(alias string) *lormFields_UserAddress {
+	o := new(lormFields_UserAddress)
 	o.alias = alias
 	return o
 }
-func (f *UserAddress_Fields) ID() string {
+func (f *lormFields_UserAddress) ID() string {
 	if f.alias == "" {
 		return "id"
 	}
 	return f.alias + ".id"
 }
-func (f *UserAddress_Fields) Int64Alias() string {
+func (f *lormFields_UserAddress) Int64Alias() string {
 	if f.alias == "" {
 		return "int64_alias"
 	}
 	return f.alias + ".int64_alias"
 }
-func (f *UserAddress_Fields) Strings() string {
+func (f *lormFields_UserAddress) Strings() string {
 	if f.alias == "" {
 		return "strings"
 	}
 	return f.alias + ".strings"
 }
-func (f *UserAddress_Fields) Address() string {
+func (f *lormFields_UserAddress) Address() string {
 	if f.alias == "" {
 		return "addr_address"
 	}
 	return f.alias + ".addr_address"
 }
-func (f *UserAddress_Fields) PostCode() string {
+func (f *lormFields_UserAddress) PostCode() string {
 	if f.alias == "" {
 		return "addr_post_code"
 	}
 	return f.alias + ".addr_post_code"
 }
 
-func (f *UserAddress_Fields) All() []string {
+func (f *lormFields_UserAddress) All() []string {
 	return []string{
 		f.ID(),
 		f.Int64Alias(),

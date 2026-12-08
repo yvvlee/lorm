@@ -60,7 +60,7 @@ func TestToSqlPreservesStatementErrorsAndWriteGuards(t *testing.T) {
 			require.ErrorContains(t, err, "primary key")
 		}
 	}
-	stmt := engine.Delete[*Test]()
+	stmt := engine.Delete[*fixtureModel]()
 	query, _, err := stmt.ToSql()
 	require.NoError(t, err)
 	assert.Equal(t, "DELETE FROM test", query)
@@ -70,10 +70,10 @@ func TestToSqlPreservesStatementErrorsAndWriteGuards(t *testing.T) {
 
 func TestToSqlReturnsBuildAndPlaceholderErrors(t *testing.T) {
 	engine := &Engine{config: &Config{}}
-	_, _, err := engine.Update[*Test]().ToSql()
+	_, _, err := engine.Update[*fixtureModel]().ToSql()
 	require.ErrorContains(t, err, "Set clause")
 	engine.config.Dialect.PlaceholderFormat = errorPlaceholder{}
-	stmt := engine.Query[*Test]().Where("id = ?", 7)
+	stmt := engine.Query[*fixtureModel]().Where("id = ?", 7)
 	_, _, err = stmt.ToSql()
 	require.ErrorContains(t, err, "replace failed")
 	// A failed preview must leave the query available for another attempt.

@@ -309,19 +309,22 @@ query, args, err := stmt.ToSql()
 
 For raw SQL, positional placeholder conversion treats `?` as a parameter without parsing SQL quotes or comments. In formats such as PostgreSQL's `$1`, write `??` for a literal question mark. Question-mark dialects leave SQL unchanged. Engine calls with no arguments skip conversion. Prefer binding string values as arguments instead of putting literal question marks in SQL strings.
 
+Column accessors are also available without a model instance: `cols := User_Cols()`. `LormCols()` returns the same shared default object. The accessor type is unexported; its column methods remain available across packages. `WithAlias("u")` returns an independent accessor.
+
 #### Querying a Single Row (`Get`)
-`Get` returns `(model T, found bool, err error)`. The second boolean indicates whether a matching row was found:
+`Get` returns `(model T, err error)`. A missing row returns `nil, nil` for model pointers:
 
 ```go
 var u User
-user, found, err := engine.Query[*User]().
+user, err := engine.Query[*User]().
 	Where(builder.Eq{u.LormCols().ID(): 42}).
 	Get(ctx)
 if err != nil {
 	return err
 }
-if !found {
+if user == nil {
 	log.Println("User not found")
+	return nil
 }
 ```
 

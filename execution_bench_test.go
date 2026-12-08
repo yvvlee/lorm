@@ -16,12 +16,12 @@ func BenchmarkSelectSQL(b *testing.B) {
 	for _, dialect := range []string{"mysql", "pgx"} {
 		b.Run(dialect, func(b *testing.B) {
 			engine := &Engine{config: &Config{Dialect: DefaultDialectConfig(dialect)}}
-			if _, err := engine.defaultSelectProjection((*Test)(nil).LormModelDescriptor()); err != nil {
+			if _, err := engine.defaultSelectProjection((*fixtureModel)(nil).LormModelDescriptor()); err != nil {
 				b.Fatal(err)
 			}
 			b.ReportAllocs()
 			for b.Loop() {
-				query, args, err := engine.Query[*Test]().
+				query, args, err := engine.Query[*fixtureModel]().
 					Where(builder.Gte("id", 1)).Asc("id").Limit(100).ToSql()
 				if err != nil {
 					b.Fatal(err)
@@ -62,7 +62,7 @@ func BenchmarkScanModelsDefaultColumns(b *testing.B) {
 				if err != nil {
 					b.Fatal(err)
 				}
-				models, scanErr := scanOrderedModelValues[*Test](rows)
+				models, scanErr := scanOrderedModelValues[*fixtureModel](rows)
 				closeErr := rows.Close()
 				if scanErr != nil {
 					b.Fatal(scanErr)
@@ -82,16 +82,16 @@ func BenchmarkScanModelsDefaultColumns(b *testing.B) {
 func BenchmarkInsertPlanBatch(b *testing.B) {
 	for _, count := range []int{1, 100, 1000} {
 		b.Run(strconv.Itoa(count), func(b *testing.B) {
-			models := make([]*Test, count)
+			models := make([]*fixtureModel, count)
 			for i := range models {
-				models[i] = new(Test)
+				models[i] = new(fixtureModel)
 			}
 			now := time.Unix(1700000000, 0)
 			b.ReportAllocs()
 			for b.Loop() {
 				plans := make([]InsertPlan, count)
 				for i, model := range models {
-					*model = Test{Str: "name"}
+					*model = fixtureModel{Str: "name"}
 					plan, err := prepareInsertPlan(model, now, nil)
 					if err != nil {
 						b.Fatal(err)

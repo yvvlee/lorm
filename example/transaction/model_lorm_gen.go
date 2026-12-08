@@ -118,41 +118,49 @@ func (m *Account) LormModelDescriptor() *lorm.ModelDescriptor {
 	return _lorm_file_model_5b017786_Account_model_descriptor
 }
 
-func (m *Account) LormCols() *Account_Fields {
-	return default_Account_Fields
+// Account_Cols returns the shared default column accessors.
+// Parameters: none.
+// Returns: column accessors; WithAlias creates an independent copy.
+// Throws: none.
+func Account_Cols() *lormFields_Account {
+	return default_lormFields_Account
 }
 
-var default_Account_Fields = new(Account_Fields)
+func (m *Account) LormCols() *lormFields_Account {
+	return Account_Cols()
+}
 
-type Account_Fields struct {
+var default_lormFields_Account = new(lormFields_Account)
+
+type lormFields_Account struct {
 	alias string
 }
 
-func (f *Account_Fields) WithAlias(alias string) *Account_Fields {
-	o := new(Account_Fields)
+func (f *lormFields_Account) WithAlias(alias string) *lormFields_Account {
+	o := new(lormFields_Account)
 	o.alias = alias
 	return o
 }
-func (f *Account_Fields) ID() string {
+func (f *lormFields_Account) ID() string {
 	if f.alias == "" {
 		return "id"
 	}
 	return f.alias + ".id"
 }
-func (f *Account_Fields) Owner() string {
+func (f *lormFields_Account) Owner() string {
 	if f.alias == "" {
 		return "owner"
 	}
 	return f.alias + ".owner"
 }
-func (f *Account_Fields) Balance() string {
+func (f *lormFields_Account) Balance() string {
 	if f.alias == "" {
 		return "balance"
 	}
 	return f.alias + ".balance"
 }
 
-func (f *Account_Fields) All() []string {
+func (f *lormFields_Account) All() []string {
 	return []string{
 		f.ID(),
 		f.Owner(),

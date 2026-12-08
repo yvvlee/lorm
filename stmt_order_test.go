@@ -23,11 +23,11 @@ func TestStatementOrdering(t *testing.T) {
 		t.Run(dialect.name, func(t *testing.T) {
 			engine := &Engine{config: &Config{Dialect: DialectConfig{Escaper: dialect.escaper}}}
 			columns := []string{"group", "u.id"}
-			selectStmt := engine.Query[*Test]().Select("id").Asc().Desc().
+			selectStmt := engine.Query[*fixtureModel]().Select("id").Asc().Desc().
 				Asc(columns...).Desc("created_at", "id").OrderBy("COALESCE(score, 0) DESC").Asc("name")
-			updateStmt := engine.Update[*Test]().Set("name", "new").Asc().Desc().
+			updateStmt := engine.Update[*fixtureModel]().Set("name", "new").Asc().Desc().
 				Asc(columns...).Desc("created_at", "id").OrderBy("COALESCE(score, 0) DESC").Asc("name")
-			deleteStmt := engine.Delete[*Test]().Asc().Desc().
+			deleteStmt := engine.Delete[*fixtureModel]().Asc().Desc().
 				Asc(columns...).Desc("created_at", "id").OrderBy("COALESCE(score, 0) DESC").Asc("name")
 			for name, stmt := range map[string]builder.Sqlizer{
 				"select": selectStmt.builder,

@@ -140,11 +140,10 @@ func TestCustomConversionIsUsedForQueryArgsAndScan(t *testing.T) {
 	recorder.SetQueryRows([]string{"id", "name", "codes"}, []driver.Value{int64(9), "alpha", []byte("7,8,9")})
 	engine := newConversionTestEngine(t, recorder)
 
-	model, ok, err := engine.Query[*conversionModel]().
+	model, err := engine.Query[*conversionModel]().
 		Where("codes = ?", csvInts{1, 2, 3}).
 		Get(context.Background())
 	require.NoError(t, err)
-	require.True(t, ok)
 	require.NotNil(t, model)
 	assert.EqualValues(t, 9, model.ID)
 	assert.Equal(t, "alpha", model.Name)

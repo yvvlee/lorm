@@ -9,7 +9,7 @@ var testInsertColumns = []string{
 
 var testInsertColumnsWithoutAutoIncrement = testInsertColumns[1:]
 
-func (m *Test) LormBeforeInsert(now HookTime) InsertPlan {
+func (m *fixtureModel) LormBeforeInsert(now HookTime) InsertPlan {
 	if m.CreatedAt.IsZero() {
 		m.CreatedAt = now
 	}
@@ -42,11 +42,11 @@ func (m *Test) LormBeforeInsert(now HookTime) InsertPlan {
 	return plan
 }
 
-func (m *Test) LormAfterInsert(result InsertResult) error {
+func (m *fixtureModel) LormAfterInsert(result InsertResult) error {
 	if !result.HasGeneratedID {
 		return nil
 	}
-	value, err := ConvertGeneratedUnsignedID[uint64](result.GeneratedID, 64, "Test.ID")
+	value, err := ConvertGeneratedUnsignedID[uint64](result.GeneratedID, 64, "fixtureModel.ID")
 	if err != nil {
 		return err
 	}
@@ -54,7 +54,7 @@ func (m *Test) LormAfterInsert(result InsertResult) error {
 	return nil
 }
 
-func (m *Test) LormBeforeUpdate(now HookTime) (UpdatePlan, error) {
+func (m *fixtureModel) LormBeforeUpdate(now HookTime) (UpdatePlan, error) {
 	return UpdatePlan{
 		PrimaryKeyCount: 1,
 		Where: []ColumnValue{
@@ -82,7 +82,7 @@ func (m *Test) LormBeforeUpdate(now HookTime) (UpdatePlan, error) {
 	}, nil
 }
 
-func (m *Test) LormAfterUpdate(now HookTime, rowsAffected int64) {
+func (m *fixtureModel) LormAfterUpdate(now HookTime, rowsAffected int64) {
 	if rowsAffected > 0 {
 		m.UpdatedAt = now
 	}

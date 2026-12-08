@@ -135,24 +135,29 @@ func (s *SelectStmt[T]) Count(ctx context.Context) (uint64, error) {
 	return querySelectCount(ctx, s.engine, s.builder)
 }
 
-// Get returns the first matching value and whether a row was found.
-func (s *SelectStmt[T]) Get(ctx context.Context) (T, bool, error) {
+// Get returns the first matching model, or its zero value when no row matches.
+// Models created through Engine.Query or Engine.Repository are pointers, so no
+// match returns nil without an error.
+// Parameters: ctx controls query cancellation and transaction selection.
+// Returns: the model and any query, scan, or rows-close error.
+// Throws: none.
+func (s *SelectStmt[T]) Get(ctx context.Context) (T, error) {
 	var t T
 	defer s.reset()
 	if s.err != nil {
-		return t, false, s.err
+		return t, s.err
 	}
 	orderedScan, err := s.ensureSelectColumns()
 	if err != nil {
-		return t, false, err
+		return t, err
 	}
 	query, args, err := s.builder.Clone().Limit(1).ToSql()
 	if err != nil {
-		return t, false, err
+		return t, err
 	}
 	rows, err := s.engine.SQL(ctx, query, args...)
 	if err != nil {
-		return t, false, err
+		return t, err
 	}
 	defer rows.Close()
 	var res T
@@ -162,15 +167,15 @@ func (s *SelectStmt[T]) Get(ctx context.Context) (T, bool, error) {
 		res, err = scanModelValue[T](rows)
 	}
 	if closeErr := rows.Close(); closeErr != nil {
-		return t, false, errors.Join(err, closeErr)
+		return t, errors.Join(err, closeErr)
 	}
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return t, false, nil
+			return t, nil
 		}
-		return t, false, err
+		return t, err
 	}
-	return res, true, nil
+	return res, nil
 }
 
 // GetCol returns the first selected column and whether a row was found.

@@ -466,12 +466,11 @@ func TestEngine(t *testing.T) {
 	require.NoError(t, err)
 	assert.Len(t, list, 2)
 
-	single, found, err := engine.Query[*Test]().
+	single, err := engine.Query[*Test]().
 		Where("id < ?", 2).
 		Limit(1).
 		Get(ctx)
 	require.NoError(t, err)
-	require.True(t, found)
 	require.NotNil(t, single)
 	assert.Equal(t, uint64(1), single.ID)
 
@@ -492,9 +491,8 @@ func TestEngine(t *testing.T) {
 	assert.True(t, ok)
 	assert.Equal(t, uint64(1), id)
 
-	res, found, err := engine.Query[*Test]().Where("id = ?", -1).Limit(1).Get(ctx)
+	res, err := engine.Query[*Test]().Where("id = ?", -1).Limit(1).Get(ctx)
 	require.NoError(t, err)
-	assert.False(t, found)
 	assert.Nil(t, res)
 
 	list, err = engine.Query[*Test]().Where("id = ?", -1).Find(ctx)
@@ -640,9 +638,9 @@ func TestInsertIgnore(t *testing.T) {
 	_, err = engine.Insert[*Test]().Ignore().AddModel(m2).Exec(ctx)
 	require.NoError(t, err)
 
-	result, found, err := engine.Query[*Test]().Where("id = ?", m1.ID).Get(ctx)
+	result, err := engine.Query[*Test]().Where("id = ?", m1.ID).Get(ctx)
 	require.NoError(t, err)
-	require.True(t, found)
+	require.NotNil(t, result)
 	assert.Equal(t, 888, result.Int)
 	assert.Equal(t, "insert_ignore_test", result.Str)
 }
@@ -697,9 +695,9 @@ func TestInsertIgnoreAll(t *testing.T) {
 	require.NoError(t, err)
 	assert.EqualValues(t, 1, rows)
 
-	result, found, err := engine.Query[*Test]().Where("id = ?", m1.ID).Get(ctx)
+	result, err := engine.Query[*Test]().Where("id = ?", m1.ID).Get(ctx)
 	require.NoError(t, err)
-	require.True(t, found)
+	require.NotNil(t, result)
 	assert.Equal(t, 111, result.Int)
 	assert.Equal(t, "batch_insert_1", result.Str)
 }
@@ -750,9 +748,8 @@ func TestInsertIgnoreBatchDoesNotBackfillIDs(t *testing.T) {
 	assert.Zero(t, models[0].ID)
 	assert.Zero(t, models[1].ID)
 
-	inserted, found, err := engine.Query[*Test]().Where("str = ?", "returning_inserted").Get(ctx)
+	inserted, err := engine.Query[*Test]().Where("str = ?", "returning_inserted").Get(ctx)
 	require.NoError(t, err)
-	require.True(t, found)
 	require.NotNil(t, inserted)
 	assert.True(t, inserted.ID > 0)
 }
@@ -879,18 +876,16 @@ func TestDeleteByID(t *testing.T) {
 	}).Exec(ctx)
 	require.NoError(t, err)
 
-	target, found, err := e.Query[*Test]().Where("str = ?", "typed_delete_target").Get(ctx)
+	target, err := e.Query[*Test]().Where("str = ?", "typed_delete_target").Get(ctx)
 	require.NoError(t, err)
-	require.True(t, found)
 	require.NotNil(t, target)
 
 	rowsAffected, err := e.Delete[*Test]().ID(target.ID).Exec(ctx)
 	require.NoError(t, err)
 	assert.EqualValues(t, 1, rowsAffected)
 
-	deleted, found, err := e.Query[*Test]().Where("id = ?", target.ID).Get(ctx)
+	deleted, err := e.Query[*Test]().Where("id = ?", target.ID).Get(ctx)
 	require.NoError(t, err)
-	assert.False(t, found)
 	assert.Nil(t, deleted)
 }
 
@@ -1004,13 +999,12 @@ func TestSelectModelGetIgnoresExtraColumns(t *testing.T) {
 	_, err := e.Insert[*Test]().AddModel(model).Exec(ctx)
 	require.NoError(t, err)
 
-	got, found, err := e.Query[*Test]().
+	got, err := e.Query[*Test]().
 		Where("id = ?", model.ID).
 		Select("*").
 		AddColumn("1 AS extra_value").
 		Get(ctx)
 	require.NoError(t, err)
-	require.True(t, found)
 	require.NotNil(t, got)
 	assert.Equal(t, model.ID, got.ID)
 	assert.Equal(t, model.Str, got.Str)
@@ -1026,7 +1020,7 @@ func TestSelectModelFindErrorBranch(t *testing.T) {
 func TestSelectModelGetErrorBranch(t *testing.T) {
 	e := initEngine(t)
 	defer e.Close()
-	_, _, err := e.Query[*Test]().Prefix("INVALID /*error*/").Limit(1).Get(context.TODO())
+	_, err := e.Query[*Test]().Prefix("INVALID /*error*/").Limit(1).Get(context.TODO())
 	assert.Error(t, err)
 }
 

@@ -153,53 +153,61 @@ func (m *Post) LormModelDescriptor() *lorm.ModelDescriptor {
 	return _lorm_file_model_5b017786_Post_model_descriptor
 }
 
-func (m *Post) LormCols() *Post_Fields {
-	return default_Post_Fields
+// Post_Cols returns the shared default column accessors.
+// Parameters: none.
+// Returns: column accessors; WithAlias creates an independent copy.
+// Throws: none.
+func Post_Cols() *lormFields_Post {
+	return default_lormFields_Post
 }
 
-var default_Post_Fields = new(Post_Fields)
+func (m *Post) LormCols() *lormFields_Post {
+	return Post_Cols()
+}
 
-type Post_Fields struct {
+var default_lormFields_Post = new(lormFields_Post)
+
+type lormFields_Post struct {
 	alias string
 }
 
-func (f *Post_Fields) WithAlias(alias string) *Post_Fields {
-	o := new(Post_Fields)
+func (f *lormFields_Post) WithAlias(alias string) *lormFields_Post {
+	o := new(lormFields_Post)
 	o.alias = alias
 	return o
 }
-func (f *Post_Fields) ID() string {
+func (f *lormFields_Post) ID() string {
 	if f.alias == "" {
 		return "id"
 	}
 	return f.alias + ".id"
 }
-func (f *Post_Fields) Title() string {
+func (f *lormFields_Post) Title() string {
 	if f.alias == "" {
 		return "title"
 	}
 	return f.alias + ".title"
 }
-func (f *Post_Fields) Category() string {
+func (f *lormFields_Post) Category() string {
 	if f.alias == "" {
 		return "category"
 	}
 	return f.alias + ".category"
 }
-func (f *Post_Fields) CreatedAt() string {
+func (f *lormFields_Post) CreatedAt() string {
 	if f.alias == "" {
 		return "created_at"
 	}
 	return f.alias + ".created_at"
 }
-func (f *Post_Fields) UpdatedAt() string {
+func (f *lormFields_Post) UpdatedAt() string {
 	if f.alias == "" {
 		return "updated_at"
 	}
 	return f.alias + ".updated_at"
 }
 
-func (f *Post_Fields) All() []string {
+func (f *lormFields_Post) All() []string {
 	return []string{
 		f.ID(),
 		f.Title(),

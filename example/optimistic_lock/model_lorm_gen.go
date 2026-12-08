@@ -144,47 +144,55 @@ func (m *Document) LormModelDescriptor() *lorm.ModelDescriptor {
 	return _lorm_file_model_5b017786_Document_model_descriptor
 }
 
-func (m *Document) LormCols() *Document_Fields {
-	return default_Document_Fields
+// Document_Cols returns the shared default column accessors.
+// Parameters: none.
+// Returns: column accessors; WithAlias creates an independent copy.
+// Throws: none.
+func Document_Cols() *lormFields_Document {
+	return default_lormFields_Document
 }
 
-var default_Document_Fields = new(Document_Fields)
+func (m *Document) LormCols() *lormFields_Document {
+	return Document_Cols()
+}
 
-type Document_Fields struct {
+var default_lormFields_Document = new(lormFields_Document)
+
+type lormFields_Document struct {
 	alias string
 }
 
-func (f *Document_Fields) WithAlias(alias string) *Document_Fields {
-	o := new(Document_Fields)
+func (f *lormFields_Document) WithAlias(alias string) *lormFields_Document {
+	o := new(lormFields_Document)
 	o.alias = alias
 	return o
 }
-func (f *Document_Fields) ID() string {
+func (f *lormFields_Document) ID() string {
 	if f.alias == "" {
 		return "id"
 	}
 	return f.alias + ".id"
 }
-func (f *Document_Fields) Title() string {
+func (f *lormFields_Document) Title() string {
 	if f.alias == "" {
 		return "title"
 	}
 	return f.alias + ".title"
 }
-func (f *Document_Fields) Version() string {
+func (f *lormFields_Document) Version() string {
 	if f.alias == "" {
 		return "version"
 	}
 	return f.alias + ".version"
 }
-func (f *Document_Fields) UpdatedAt() string {
+func (f *lormFields_Document) UpdatedAt() string {
 	if f.alias == "" {
 		return "updated_at"
 	}
 	return f.alias + ".updated_at"
 }
 
-func (f *Document_Fields) All() []string {
+func (f *lormFields_Document) All() []string {
 	return []string{
 		f.ID(),
 		f.Title(),

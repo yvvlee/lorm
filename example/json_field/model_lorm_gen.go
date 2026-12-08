@@ -165,59 +165,67 @@ func (m *UserProfile) LormModelDescriptor() *lorm.ModelDescriptor {
 	return _lorm_file_model_5b017786_UserProfile_model_descriptor
 }
 
-func (m *UserProfile) LormCols() *UserProfile_Fields {
-	return default_UserProfile_Fields
+// UserProfile_Cols returns the shared default column accessors.
+// Parameters: none.
+// Returns: column accessors; WithAlias creates an independent copy.
+// Throws: none.
+func UserProfile_Cols() *lormFields_UserProfile {
+	return default_lormFields_UserProfile
 }
 
-var default_UserProfile_Fields = new(UserProfile_Fields)
+func (m *UserProfile) LormCols() *lormFields_UserProfile {
+	return UserProfile_Cols()
+}
 
-type UserProfile_Fields struct {
+var default_lormFields_UserProfile = new(lormFields_UserProfile)
+
+type lormFields_UserProfile struct {
 	alias string
 }
 
-func (f *UserProfile_Fields) WithAlias(alias string) *UserProfile_Fields {
-	o := new(UserProfile_Fields)
+func (f *lormFields_UserProfile) WithAlias(alias string) *lormFields_UserProfile {
+	o := new(lormFields_UserProfile)
 	o.alias = alias
 	return o
 }
-func (f *UserProfile_Fields) ID() string {
+func (f *lormFields_UserProfile) ID() string {
 	if f.alias == "" {
 		return "id"
 	}
 	return f.alias + ".id"
 }
-func (f *UserProfile_Fields) Name() string {
+func (f *lormFields_UserProfile) Name() string {
 	if f.alias == "" {
 		return "name"
 	}
 	return f.alias + ".name"
 }
-func (f *UserProfile_Fields) Tags() string {
+func (f *lormFields_UserProfile) Tags() string {
 	if f.alias == "" {
 		return "tags"
 	}
 	return f.alias + ".tags"
 }
-func (f *UserProfile_Fields) Preferences() string {
+func (f *lormFields_UserProfile) Preferences() string {
 	if f.alias == "" {
 		return "preferences"
 	}
 	return f.alias + ".preferences"
 }
-func (f *UserProfile_Fields) CreatedAt() string {
+func (f *lormFields_UserProfile) CreatedAt() string {
 	if f.alias == "" {
 		return "created_at"
 	}
 	return f.alias + ".created_at"
 }
-func (f *UserProfile_Fields) UpdatedAt() string {
+func (f *lormFields_UserProfile) UpdatedAt() string {
 	if f.alias == "" {
 		return "updated_at"
 	}
 	return f.alias + ".updated_at"
 }
 
-func (f *UserProfile_Fields) All() []string {
+func (f *lormFields_UserProfile) All() []string {
 	return []string{
 		f.ID(),
 		f.Name(),

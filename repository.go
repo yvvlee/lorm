@@ -89,7 +89,7 @@ func (r *Repository[T]) Get(ctx context.Context, id any) (T, error) {
 
 // GetByField loads the first row matching field = value.
 func (r *Repository[T]) GetByField(ctx context.Context, field string, value any) (T, error) {
-	model, _, err := r.QueryStmt().
+	model, err := r.QueryStmt().
 		Where(builder.Eq{field: value}).
 		Get(ctx)
 	return model, err
@@ -113,7 +113,7 @@ func (r *Repository[T]) LockByField(ctx context.Context, field string, value any
 	if !r.engine.isTransactionSession(ctx) {
 		return t, errors.New("lorm.Repository.LockByField() requires a transaction session")
 	}
-	model, _, err := r.QueryStmt().
+	model, err := r.QueryStmt().
 		Where(builder.Eq{field: value}).
 		Suffix("FOR UPDATE").
 		Get(ctx)

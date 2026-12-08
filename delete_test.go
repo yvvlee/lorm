@@ -12,7 +12,7 @@ import (
 
 func TestDeleteWrappers(t *testing.T) {
 	e := &Engine{config: &Config{}}
-	_ = e.Delete[*Test]().
+	_ = e.Delete[*fixtureModel]().
 		From("test").
 		Prefix("/*pre*/").
 		PrefixExpr(builder.Expr("/*prex*/")).

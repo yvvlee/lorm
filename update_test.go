@@ -12,7 +12,7 @@ import (
 
 func TestUpdateWrappers(t *testing.T) {
 	e := &Engine{config: &Config{}}
-	_ = e.Update[*Test]().
+	_ = e.Update[*fixtureModel]().
 		Table("test_archive").
 		Prefix("/*pre*/").
 		PrefixExpr(builder.Expr("/*prex*/")).
@@ -29,7 +29,7 @@ func TestUpdateWrappers(t *testing.T) {
 
 func TestUpdateExecError_NoSet(t *testing.T) {
 	e := &Engine{config: &Config{}}
-	_, err := e.Update[*Test]().Exec(context.TODO())
+	_, err := e.Update[*fixtureModel]().Exec(context.TODO())
 	assert.Error(t, err)
 }
 

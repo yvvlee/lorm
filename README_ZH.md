@@ -168,11 +168,15 @@ func main() {
 	// 自增 ID 会自动回填到 newUser.ID
 
 	// --- 2. 强类型列名查询 (Query) ---
-	user, found, err := engine.Query[*User]().
+	user, err := engine.Query[*User]().
 		Where(builder.Eq{u.LormCols().Email(): "alice@example.com"}).
 		Get(ctx)
-	if err != nil || !found {
-		log.Printf("未找到用户或发生错误: %v", err)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if user == nil {
+		log.Println("未找到用户")
+		return
 	}
 
 	// --- 3. 部分更新 (Partial Update) ---

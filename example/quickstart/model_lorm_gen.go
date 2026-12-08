@@ -153,53 +153,61 @@ func (m *User) LormModelDescriptor() *lorm.ModelDescriptor {
 	return _lorm_file_model_5b017786_User_model_descriptor
 }
 
-func (m *User) LormCols() *User_Fields {
-	return default_User_Fields
+// User_Cols returns the shared default column accessors.
+// Parameters: none.
+// Returns: column accessors; WithAlias creates an independent copy.
+// Throws: none.
+func User_Cols() *lormFields_User {
+	return default_lormFields_User
 }
 
-var default_User_Fields = new(User_Fields)
+func (m *User) LormCols() *lormFields_User {
+	return User_Cols()
+}
 
-type User_Fields struct {
+var default_lormFields_User = new(lormFields_User)
+
+type lormFields_User struct {
 	alias string
 }
 
-func (f *User_Fields) WithAlias(alias string) *User_Fields {
-	o := new(User_Fields)
+func (f *lormFields_User) WithAlias(alias string) *lormFields_User {
+	o := new(lormFields_User)
 	o.alias = alias
 	return o
 }
-func (f *User_Fields) ID() string {
+func (f *lormFields_User) ID() string {
 	if f.alias == "" {
 		return "id"
 	}
 	return f.alias + ".id"
 }
-func (f *User_Fields) Name() string {
+func (f *lormFields_User) Name() string {
 	if f.alias == "" {
 		return "name"
 	}
 	return f.alias + ".name"
 }
-func (f *User_Fields) Email() string {
+func (f *lormFields_User) Email() string {
 	if f.alias == "" {
 		return "email"
 	}
 	return f.alias + ".email"
 }
-func (f *User_Fields) CreatedAt() string {
+func (f *lormFields_User) CreatedAt() string {
 	if f.alias == "" {
 		return "created_at"
 	}
 	return f.alias + ".created_at"
 }
-func (f *User_Fields) UpdatedAt() string {
+func (f *lormFields_User) UpdatedAt() string {
 	if f.alias == "" {
 		return "updated_at"
 	}
 	return f.alias + ".updated_at"
 }
 
-func (f *User_Fields) All() []string {
+func (f *lormFields_User) All() []string {
 	return []string{
 		f.ID(),
 		f.Name(),

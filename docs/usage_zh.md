@@ -310,19 +310,22 @@ query, args, err := stmt.ToSql()
 
 原始 SQL 中，占位符转换会把 `?` 视为参数，不解析 SQL 引号或注释。使用 PostgreSQL 的 `$1` 等格式时，字面问号需写成 `??`。问号占位符方言保持原始 SQL 不变。引擎在没有绑定参数时跳过转换。字符串值应优先通过参数传入，避免在 SQL 字符串字面量中直接放置问号。
 
+可通过 `cols := User_Cols()` 获取列名，无需先声明模型实例。`LormCols()` 返回同一个默认对象。辅助类型不导出，但列名方法仍可跨包调用；`WithAlias("u")` 返回独立对象。
+
 #### 查询单条记录 (`Get`)
-`Get` 返回 `(model T, found bool, err error)`。第二个 bool 明确指示是否命中记录：
+`Get` 返回 `(model T, err error)`。模型为指针，未查询到记录时返回 `nil, nil`：
 
 ```go
 var u User
-user, found, err := engine.Query[*User]().
+user, err := engine.Query[*User]().
 	Where(builder.Eq{u.LormCols().ID(): 42}).
 	Get(ctx)
 if err != nil {
 	return err
 }
-if !found {
+if user == nil {
 	log.Println("未找到该用户")
+	return nil
 }
 ```
 

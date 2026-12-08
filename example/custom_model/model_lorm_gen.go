@@ -106,35 +106,43 @@ func (m *Role) LormModelDescriptor() *lorm.ModelDescriptor {
 	return _lorm_file_model_5b017786_Role_model_descriptor
 }
 
-func (m *Role) LormCols() *Role_Fields {
-	return default_Role_Fields
+// Role_Cols returns the shared default column accessors.
+// Parameters: none.
+// Returns: column accessors; WithAlias creates an independent copy.
+// Throws: none.
+func Role_Cols() *lormFields_Role {
+	return default_lormFields_Role
 }
 
-var default_Role_Fields = new(Role_Fields)
+func (m *Role) LormCols() *lormFields_Role {
+	return Role_Cols()
+}
 
-type Role_Fields struct {
+var default_lormFields_Role = new(lormFields_Role)
+
+type lormFields_Role struct {
 	alias string
 }
 
-func (f *Role_Fields) WithAlias(alias string) *Role_Fields {
-	o := new(Role_Fields)
+func (f *lormFields_Role) WithAlias(alias string) *lormFields_Role {
+	o := new(lormFields_Role)
 	o.alias = alias
 	return o
 }
-func (f *Role_Fields) ID() string {
+func (f *lormFields_Role) ID() string {
 	if f.alias == "" {
 		return "id"
 	}
 	return f.alias + ".id"
 }
-func (f *Role_Fields) Name() string {
+func (f *lormFields_Role) Name() string {
 	if f.alias == "" {
 		return "name"
 	}
 	return f.alias + ".name"
 }
 
-func (f *Role_Fields) All() []string {
+func (f *lormFields_Role) All() []string {
 	return []string{
 		f.ID(),
 		f.Name(),
@@ -300,59 +308,67 @@ func (m *User) LormModelDescriptor() *lorm.ModelDescriptor {
 	return _lorm_file_model_5b017786_User_model_descriptor
 }
 
-func (m *User) LormCols() *User_Fields {
-	return default_User_Fields
+// User_Cols returns the shared default column accessors.
+// Parameters: none.
+// Returns: column accessors; WithAlias creates an independent copy.
+// Throws: none.
+func User_Cols() *lormFields_User {
+	return default_lormFields_User
 }
 
-var default_User_Fields = new(User_Fields)
+func (m *User) LormCols() *lormFields_User {
+	return User_Cols()
+}
 
-type User_Fields struct {
+var default_lormFields_User = new(lormFields_User)
+
+type lormFields_User struct {
 	alias string
 }
 
-func (f *User_Fields) WithAlias(alias string) *User_Fields {
-	o := new(User_Fields)
+func (f *lormFields_User) WithAlias(alias string) *lormFields_User {
+	o := new(lormFields_User)
 	o.alias = alias
 	return o
 }
-func (f *User_Fields) ID() string {
+func (f *lormFields_User) ID() string {
 	if f.alias == "" {
 		return "id"
 	}
 	return f.alias + ".id"
 }
-func (f *User_Fields) Name() string {
+func (f *lormFields_User) Name() string {
 	if f.alias == "" {
 		return "name"
 	}
 	return f.alias + ".name"
 }
-func (f *User_Fields) Email() string {
+func (f *lormFields_User) Email() string {
 	if f.alias == "" {
 		return "email"
 	}
 	return f.alias + ".email"
 }
-func (f *User_Fields) RoleID() string {
+func (f *lormFields_User) RoleID() string {
 	if f.alias == "" {
 		return "role_id"
 	}
 	return f.alias + ".role_id"
 }
-func (f *User_Fields) CreatedAt() string {
+func (f *lormFields_User) CreatedAt() string {
 	if f.alias == "" {
 		return "created_at"
 	}
 	return f.alias + ".created_at"
 }
-func (f *User_Fields) UpdatedAt() string {
+func (f *lormFields_User) UpdatedAt() string {
 	if f.alias == "" {
 		return "updated_at"
 	}
 	return f.alias + ".updated_at"
 }
 
-func (f *User_Fields) All() []string {
+func (f *lormFields_User) All() []string {
 	return []string{
 		f.ID(),
 		f.Name(),
@@ -412,47 +428,55 @@ func (m *UserWithRole) LormModelDescriptor() *lorm.ModelDescriptor {
 	return _lorm_file_model_5b017786_UserWithRole_model_descriptor
 }
 
-func (m *UserWithRole) LormCols() *UserWithRole_Fields {
-	return default_UserWithRole_Fields
+// UserWithRole_Cols returns the shared default column accessors.
+// Parameters: none.
+// Returns: column accessors; WithAlias creates an independent copy.
+// Throws: none.
+func UserWithRole_Cols() *lormFields_UserWithRole {
+	return default_lormFields_UserWithRole
 }
 
-var default_UserWithRole_Fields = new(UserWithRole_Fields)
+func (m *UserWithRole) LormCols() *lormFields_UserWithRole {
+	return UserWithRole_Cols()
+}
 
-type UserWithRole_Fields struct {
+var default_lormFields_UserWithRole = new(lormFields_UserWithRole)
+
+type lormFields_UserWithRole struct {
 	alias string
 }
 
-func (f *UserWithRole_Fields) WithAlias(alias string) *UserWithRole_Fields {
-	o := new(UserWithRole_Fields)
+func (f *lormFields_UserWithRole) WithAlias(alias string) *lormFields_UserWithRole {
+	o := new(lormFields_UserWithRole)
 	o.alias = alias
 	return o
 }
-func (f *UserWithRole_Fields) UserID() string {
+func (f *lormFields_UserWithRole) UserID() string {
 	if f.alias == "" {
 		return "user_id"
 	}
 	return f.alias + ".user_id"
 }
-func (f *UserWithRole_Fields) UserName() string {
+func (f *lormFields_UserWithRole) UserName() string {
 	if f.alias == "" {
 		return "user_name"
 	}
 	return f.alias + ".user_name"
 }
-func (f *UserWithRole_Fields) Email() string {
+func (f *lormFields_UserWithRole) Email() string {
 	if f.alias == "" {
 		return "email"
 	}
 	return f.alias + ".email"
 }
-func (f *UserWithRole_Fields) RoleName() string {
+func (f *lormFields_UserWithRole) RoleName() string {
 	if f.alias == "" {
 		return "role_name"
 	}
 	return f.alias + ".role_name"
 }
 
-func (f *UserWithRole_Fields) All() []string {
+func (f *lormFields_UserWithRole) All() []string {
 	return []string{
 		f.UserID(),
 		f.UserName(),

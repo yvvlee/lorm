@@ -177,65 +177,73 @@ func (m *Product) LormModelDescriptor() *lorm.ModelDescriptor {
 	return _lorm_file_model_5b017786_Product_model_descriptor
 }
 
-func (m *Product) LormCols() *Product_Fields {
-	return default_Product_Fields
+// Product_Cols returns the shared default column accessors.
+// Parameters: none.
+// Returns: column accessors; WithAlias creates an independent copy.
+// Throws: none.
+func Product_Cols() *lormFields_Product {
+	return default_lormFields_Product
 }
 
-var default_Product_Fields = new(Product_Fields)
+func (m *Product) LormCols() *lormFields_Product {
+	return Product_Cols()
+}
 
-type Product_Fields struct {
+var default_lormFields_Product = new(lormFields_Product)
+
+type lormFields_Product struct {
 	alias string
 }
 
-func (f *Product_Fields) WithAlias(alias string) *Product_Fields {
-	o := new(Product_Fields)
+func (f *lormFields_Product) WithAlias(alias string) *lormFields_Product {
+	o := new(lormFields_Product)
 	o.alias = alias
 	return o
 }
-func (f *Product_Fields) ID() string {
+func (f *lormFields_Product) ID() string {
 	if f.alias == "" {
 		return "id"
 	}
 	return f.alias + ".id"
 }
-func (f *Product_Fields) Name() string {
+func (f *lormFields_Product) Name() string {
 	if f.alias == "" {
 		return "name"
 	}
 	return f.alias + ".name"
 }
-func (f *Product_Fields) Category() string {
+func (f *lormFields_Product) Category() string {
 	if f.alias == "" {
 		return "category"
 	}
 	return f.alias + ".category"
 }
-func (f *Product_Fields) Price() string {
+func (f *lormFields_Product) Price() string {
 	if f.alias == "" {
 		return "price"
 	}
 	return f.alias + ".price"
 }
-func (f *Product_Fields) Status() string {
+func (f *lormFields_Product) Status() string {
 	if f.alias == "" {
 		return "status"
 	}
 	return f.alias + ".status"
 }
-func (f *Product_Fields) CreatedAt() string {
+func (f *lormFields_Product) CreatedAt() string {
 	if f.alias == "" {
 		return "created_at"
 	}
 	return f.alias + ".created_at"
 }
-func (f *Product_Fields) UpdatedAt() string {
+func (f *lormFields_Product) UpdatedAt() string {
 	if f.alias == "" {
 		return "updated_at"
 	}
 	return f.alias + ".updated_at"
 }
 
-func (f *Product_Fields) All() []string {
+func (f *lormFields_Product) All() []string {
 	return []string{
 		f.ID(),
 		f.Name(),

@@ -33,14 +33,15 @@ func main() {
 		log.Fatal(err)
 	}
 
-	loadedAlice, ok, err := engine.Query[*User]().
+	loadedAlice, err := engine.Query[*User]().
 		Where(builder.Eq{u.LormCols().Email(): "alice@example.com"}).
 		Get(ctx)
 	if err != nil {
 		log.Fatal(err)
 	}
-	if !ok {
-		log.Fatal("alice not found")
+	if loadedAlice == nil {
+		log.Println("alice not found")
+		return
 	}
 	fmt.Printf("loaded user: id=%d name=%s email=%s\n", loadedAlice.ID, loadedAlice.Name, loadedAlice.Email)
 

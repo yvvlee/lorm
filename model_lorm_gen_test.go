@@ -6,15 +6,15 @@ import (
 	"encoding/json"
 )
 
-func (m *Test) TableName() string {
+func (m *fixtureModel) TableName() string {
 	return "test"
 }
 
-func (m *Test) New() Model {
-	return new(Test)
+func (m *fixtureModel) New() Model {
+	return new(fixtureModel)
 }
 
-func (m *Test) LormFieldPtr(name string) any {
+func (m *fixtureModel) LormFieldPtr(name string) any {
 	switch name {
 	case "id":
 		return &m.ID
@@ -59,7 +59,7 @@ func (m *Test) LormFieldPtr(name string) any {
 	}
 }
 
-func (m *Test) LormScan(row RowScanner) error {
+func (m *fixtureModel) LormScan(row RowScanner) error {
 	return row.Scan(
 		&m.ID,
 		&m.Int,
@@ -83,7 +83,7 @@ func (m *Test) LormScan(row RowScanner) error {
 	)
 }
 
-func (m *Test) LormFieldValue(name string) any {
+func (m *fixtureModel) LormFieldValue(name string) any {
 	switch name {
 	case "id":
 		return m.ID
@@ -146,147 +146,155 @@ func (m *Test) LormFieldValue(name string) any {
 	}
 }
 
-var _lorm_file_test_model_Test_model_descriptor = func() *ModelDescriptor {
-	descriptor := _lorm_file_test_model_model_descriptor_map["Test"]
+var _lorm_file_test_model_fixtureModel_model_descriptor = func() *ModelDescriptor {
+	descriptor := _lorm_file_test_model_model_descriptor_map["fixtureModel"]
 	descriptor.PrimaryKeys = []string{"id"}
 	return descriptor
 }()
 
-func (m *Test) LormModelDescriptor() *ModelDescriptor {
-	return _lorm_file_test_model_Test_model_descriptor
+func (m *fixtureModel) LormModelDescriptor() *ModelDescriptor {
+	return _lorm_file_test_model_fixtureModel_model_descriptor
 }
 
-func (m *Test) LormCols() *Test_Fields {
-	return default_Test_Fields
+// fixtureModel_Cols returns the shared default column accessors.
+// Parameters: none.
+// Returns: column accessors; WithAlias creates an independent copy.
+// Throws: none.
+func fixtureModel_Cols() *lormFields_fixtureModel {
+	return default_lormFields_fixtureModel
 }
 
-var default_Test_Fields = new(Test_Fields)
+func (m *fixtureModel) LormCols() *lormFields_fixtureModel {
+	return fixtureModel_Cols()
+}
 
-type Test_Fields struct {
+var default_lormFields_fixtureModel = new(lormFields_fixtureModel)
+
+type lormFields_fixtureModel struct {
 	alias string
 }
 
-func (f *Test_Fields) WithAlias(alias string) *Test_Fields {
-	o := new(Test_Fields)
+func (f *lormFields_fixtureModel) WithAlias(alias string) *lormFields_fixtureModel {
+	o := new(lormFields_fixtureModel)
 	o.alias = alias
 	return o
 }
-func (f *Test_Fields) ID() string {
+func (f *lormFields_fixtureModel) ID() string {
 	if f.alias == "" {
 		return "id"
 	}
 	return f.alias + ".id"
 }
-func (f *Test_Fields) Int() string {
+func (f *lormFields_fixtureModel) Int() string {
 	if f.alias == "" {
 		return "index"
 	}
 	return f.alias + ".index"
 }
-func (f *Test_Fields) IntP() string {
+func (f *lormFields_fixtureModel) IntP() string {
 	if f.alias == "" {
 		return "int_p"
 	}
 	return f.alias + ".int_p"
 }
-func (f *Test_Fields) Bool() string {
+func (f *lormFields_fixtureModel) Bool() string {
 	if f.alias == "" {
 		return "bool"
 	}
 	return f.alias + ".bool"
 }
-func (f *Test_Fields) BoolP() string {
+func (f *lormFields_fixtureModel) BoolP() string {
 	if f.alias == "" {
 		return "bool_p"
 	}
 	return f.alias + ".bool_p"
 }
-func (f *Test_Fields) Str() string {
+func (f *lormFields_fixtureModel) Str() string {
 	if f.alias == "" {
 		return "str"
 	}
 	return f.alias + ".str"
 }
-func (f *Test_Fields) StrP() string {
+func (f *lormFields_fixtureModel) StrP() string {
 	if f.alias == "" {
 		return "str_p"
 	}
 	return f.alias + ".str_p"
 }
-func (f *Test_Fields) Timestamp() string {
+func (f *lormFields_fixtureModel) Timestamp() string {
 	if f.alias == "" {
 		return "timestamp"
 	}
 	return f.alias + ".timestamp"
 }
-func (f *Test_Fields) TimestampP() string {
+func (f *lormFields_fixtureModel) TimestampP() string {
 	if f.alias == "" {
 		return "timestamp_p"
 	}
 	return f.alias + ".timestamp_p"
 }
-func (f *Test_Fields) Datetime() string {
+func (f *lormFields_fixtureModel) Datetime() string {
 	if f.alias == "" {
 		return "datetime"
 	}
 	return f.alias + ".datetime"
 }
-func (f *Test_Fields) DatetimeP() string {
+func (f *lormFields_fixtureModel) DatetimeP() string {
 	if f.alias == "" {
 		return "datetime_p"
 	}
 	return f.alias + ".datetime_p"
 }
-func (f *Test_Fields) Decimal() string {
+func (f *lormFields_fixtureModel) Decimal() string {
 	if f.alias == "" {
 		return "decimal"
 	}
 	return f.alias + ".decimal"
 }
-func (f *Test_Fields) DecimalP() string {
+func (f *lormFields_fixtureModel) DecimalP() string {
 	if f.alias == "" {
 		return "decimal_p"
 	}
 	return f.alias + ".decimal_p"
 }
-func (f *Test_Fields) IntSlice() string {
+func (f *lormFields_fixtureModel) IntSlice() string {
 	if f.alias == "" {
 		return "int_slice"
 	}
 	return f.alias + ".int_slice"
 }
-func (f *Test_Fields) IntSliceP() string {
+func (f *lormFields_fixtureModel) IntSliceP() string {
 	if f.alias == "" {
 		return "int_slice_p"
 	}
 	return f.alias + ".int_slice_p"
 }
-func (f *Test_Fields) Struct() string {
+func (f *lormFields_fixtureModel) Struct() string {
 	if f.alias == "" {
 		return "struct"
 	}
 	return f.alias + ".struct"
 }
-func (f *Test_Fields) StructP() string {
+func (f *lormFields_fixtureModel) StructP() string {
 	if f.alias == "" {
 		return "struct_p"
 	}
 	return f.alias + ".struct_p"
 }
-func (f *Test_Fields) CreatedAt() string {
+func (f *lormFields_fixtureModel) CreatedAt() string {
 	if f.alias == "" {
 		return "created_at"
 	}
 	return f.alias + ".created_at"
 }
-func (f *Test_Fields) UpdatedAt() string {
+func (f *lormFields_fixtureModel) UpdatedAt() string {
 	if f.alias == "" {
 		return "updated_at"
 	}
 	return f.alias + ".updated_at"
 }
 
-func (f *Test_Fields) All() []string {
+func (f *lormFields_fixtureModel) All() []string {
 	return []string{
 		f.ID(),
 		f.Int(),
@@ -310,7 +318,7 @@ func (f *Test_Fields) All() []string {
 	}
 }
 
-const _lorm_file_test_model_raw = `{"Path":"test/model.go","LormImportAlias":"lorm","Package":"test","Imports":[{"Path":"\"time\"","Alias":""},{"Path":"\"github.com/shopspring/decimal\"","Alias":""},{"Path":"\"github.com/yvvlee/lorm\"","Alias":""}],"Structs":[{"Name":"Test","TableName":"test","Fields":[{"Name":"ID","FullName":"ID","DBField":"id","Type":"uint64","Flag":3},{"Name":"Int","FullName":"Int","DBField":"index","Type":"int","Flag":0},{"Name":"IntP","FullName":"IntP","DBField":"int_p","Type":"*int","Flag":0},{"Name":"Bool","FullName":"Bool","DBField":"bool","Type":"bool","Flag":0},{"Name":"BoolP","FullName":"BoolP","DBField":"bool_p","Type":"*bool","Flag":0},{"Name":"Str","FullName":"Str","DBField":"str","Type":"string","Flag":0},{"Name":"StrP","FullName":"StrP","DBField":"str_p","Type":"*string","Flag":0},{"Name":"Timestamp","FullName":"Timestamp","DBField":"timestamp","Type":"time.Time","Flag":0},{"Name":"TimestampP","FullName":"TimestampP","DBField":"timestamp_p","Type":"*time.Time","Flag":0},{"Name":"Datetime","FullName":"Datetime","DBField":"datetime","Type":"time.Time","Flag":0},{"Name":"DatetimeP","FullName":"DatetimeP","DBField":"datetime_p","Type":"*time.Time","Flag":0},{"Name":"Decimal","FullName":"Decimal","DBField":"decimal","Type":"decimal.Decimal","Flag":0},{"Name":"DecimalP","FullName":"DecimalP","DBField":"decimal_p","Type":"*decimal.Decimal","Flag":0},{"Name":"IntSlice","FullName":"IntSlice","DBField":"int_slice","Type":"[]int","Flag":4},{"Name":"IntSliceP","FullName":"IntSliceP","DBField":"int_slice_p","Type":"*[]int","Flag":4},{"Name":"Struct","FullName":"Struct","DBField":"struct","Type":"Sub","Flag":4},{"Name":"StructP","FullName":"StructP","DBField":"struct_p","Type":"*Sub","Flag":4},{"Name":"CreatedAt","FullName":"CreatedAt","DBField":"created_at","Type":"time.Time","Flag":8},{"Name":"UpdatedAt","FullName":"UpdatedAt","DBField":"updated_at","Type":"time.Time","Flag":16}]}]}`
+const _lorm_file_test_model_raw = `{"Path":"test/model.go","LormImportAlias":"lorm","Package":"test","Imports":[{"Path":"\"time\"","Alias":""},{"Path":"\"github.com/shopspring/decimal\"","Alias":""},{"Path":"\"github.com/yvvlee/lorm\"","Alias":""}],"Structs":[{"Name":"fixtureModel","TableName":"test","Fields":[{"Name":"ID","FullName":"ID","DBField":"id","Type":"uint64","Flag":3},{"Name":"Int","FullName":"Int","DBField":"index","Type":"int","Flag":0},{"Name":"IntP","FullName":"IntP","DBField":"int_p","Type":"*int","Flag":0},{"Name":"Bool","FullName":"Bool","DBField":"bool","Type":"bool","Flag":0},{"Name":"BoolP","FullName":"BoolP","DBField":"bool_p","Type":"*bool","Flag":0},{"Name":"Str","FullName":"Str","DBField":"str","Type":"string","Flag":0},{"Name":"StrP","FullName":"StrP","DBField":"str_p","Type":"*string","Flag":0},{"Name":"Timestamp","FullName":"Timestamp","DBField":"timestamp","Type":"time.Time","Flag":0},{"Name":"TimestampP","FullName":"TimestampP","DBField":"timestamp_p","Type":"*time.Time","Flag":0},{"Name":"Datetime","FullName":"Datetime","DBField":"datetime","Type":"time.Time","Flag":0},{"Name":"DatetimeP","FullName":"DatetimeP","DBField":"datetime_p","Type":"*time.Time","Flag":0},{"Name":"Decimal","FullName":"Decimal","DBField":"decimal","Type":"decimal.Decimal","Flag":0},{"Name":"DecimalP","FullName":"DecimalP","DBField":"decimal_p","Type":"*decimal.Decimal","Flag":0},{"Name":"IntSlice","FullName":"IntSlice","DBField":"int_slice","Type":"[]int","Flag":4},{"Name":"IntSliceP","FullName":"IntSliceP","DBField":"int_slice_p","Type":"*[]int","Flag":4},{"Name":"Struct","FullName":"Struct","DBField":"struct","Type":"Sub","Flag":4},{"Name":"StructP","FullName":"StructP","DBField":"struct_p","Type":"*Sub","Flag":4},{"Name":"CreatedAt","FullName":"CreatedAt","DBField":"created_at","Type":"time.Time","Flag":8},{"Name":"UpdatedAt","FullName":"UpdatedAt","DBField":"updated_at","Type":"time.Time","Flag":16}]}]}`
 
 var _lorm_file_test_model_model_descriptor_map = func() map[string]*ModelDescriptor {
 	var file FileDescriptor

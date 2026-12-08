@@ -26,7 +26,7 @@ func TestFileDescriptorHelpers(t *testing.T) {
 }
 
 func TestGeneratedModelDescriptorIsCached(t *testing.T) {
-	var model *Test
+	var model *fixtureModel
 	descriptor := model.LormModelDescriptor()
 
 	assert.Same(t, descriptor, model.LormModelDescriptor())
@@ -34,7 +34,7 @@ func TestGeneratedModelDescriptorIsCached(t *testing.T) {
 }
 
 func BenchmarkPrimaryKeyLookup(b *testing.B) {
-	var model *Test
+	var model *fixtureModel
 	descriptor := model.LormModelDescriptor()
 
 	b.Run("CachedDescriptor", func(b *testing.B) {

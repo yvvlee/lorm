@@ -6,7 +6,7 @@ import (
 	"github.com/shopspring/decimal"
 )
 
-type Test struct {
+type fixtureModel struct {
 	UnimplementedTable
 	ID         uint64 `lorm:"primary_key,auto_increment"`
 	Int        int    `lorm:"index"` // db field is "index", struct field is "Int"

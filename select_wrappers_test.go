@@ -11,7 +11,7 @@ import (
 
 func TestSelectStmtModelWrappers(t *testing.T) {
 	engine := &Engine{config: &Config{Dialect: DialectConfig{Escaper: names.NoEscaper}}}
-	_ = engine.Query[*Test]().
+	_ = engine.Query[*fixtureModel]().
 		Prefix("/*p*/").
 		PrefixExpr(builder.Expr("/*px*/")).
 		Distinct().
@@ -43,7 +43,7 @@ func TestSelectStmtModelWrappers(t *testing.T) {
 
 func TestSelectStmtColumnWrappers(t *testing.T) {
 	engine := &Engine{config: &Config{Dialect: DialectConfig{Escaper: names.NoEscaper}}}
-	_ = engine.Query[*Test]().
+	_ = engine.Query[*fixtureModel]().
 		Prefix("/*p*/").
 		PrefixExpr(builder.Expr("/*px*/")).
 		Distinct().
@@ -76,8 +76,8 @@ func TestSelectStmtColumnWrappers(t *testing.T) {
 func TestSelectStatementsUseIndependentBuilders(t *testing.T) {
 	engine := &Engine{config: &Config{Dialect: DialectConfig{Escaper: names.NoEscaper}}}
 
-	q1 := engine.Query[*Test]().Where("id = ?", 1)
-	q2 := engine.Query[*Test]().Where("id = ?", 2)
+	q1 := engine.Query[*fixtureModel]().Where("id = ?", 1)
+	q2 := engine.Query[*fixtureModel]().Where("id = ?", 2)
 
 	assert.NotSame(t, q1.builder, q2.builder)
 
