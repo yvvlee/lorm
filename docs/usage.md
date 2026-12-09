@@ -311,6 +311,21 @@ For raw SQL, positional placeholder conversion treats `?` as a parameter without
 
 Column accessors are also available without a model instance: `cols := User_Cols()`. `LormCols()` returns the same shared default object. The accessor type is unexported; its column methods remain available across packages. `WithAlias("u")` returns an independent accessor.
 
+### Condition shortcuts
+
+`SelectStmt`, `UpdateStmt`, and `DeleteStmt` provide `Eq`, `NotEq`, `Gt`, `Gte`, `Lt`, `Lte`, `In`, `NotIn`, `Like`, `NotLike`, `IsNull`, `IsNotNull`, and `Between`. Calls add AND conditions and use the same escaping and parameter binding as `Where(builder...)`. Comparisons accept ordered values including `time.Time`; `In` and `NotIn` accept typed slices.
+
+```go
+cols := User_Cols()
+users, err := repo.QueryStmt().
+    Eq(cols.Name(), "Alice").
+    Gte(cols.Age(), 18).
+    In(cols.ID(), []int64{1, 2, 3}).
+    Find(ctx)
+```
+
+`Eq(field, nil)` remains an equality with a bound NULL value, not `IS NULL`. Slices passed to `Eq` remain one bound value, not an IN predicate. Use `IsNull` and `In` explicitly. Nested OR/AND groups continue to use `Where(builder.Or{...})` or `Where(builder.And{...})`.
+
 #### Querying a Single Row (`Get`)
 `Get` returns `(model T, err error)`. A missing row returns `nil, nil` for model pointers:
 

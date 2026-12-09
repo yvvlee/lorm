@@ -312,6 +312,21 @@ query, args, err := stmt.ToSql()
 
 可通过 `cols := User_Cols()` 获取列名，无需先声明模型实例。`LormCols()` 返回同一个默认对象。辅助类型不导出，但列名方法仍可跨包调用；`WithAlias("u")` 返回独立对象。
 
+### 条件快捷方法
+
+`SelectStmt`、`UpdateStmt`、`DeleteStmt` 均提供 `Eq`、`NotEq`、`Gt`、`Gte`、`Lt`、`Lte`、`In`、`NotIn`、`Like`、`NotLike`、`IsNull`、`IsNotNull`、`Between`。多次调用按 AND 组合，转义和参数绑定与 `Where(builder...)` 一致。大小比较支持有序类型及 `time.Time`，集合条件支持具体类型的切片。
+
+```go
+cols := User_Cols()
+users, err := repo.QueryStmt().
+    Eq(cols.Name(), "Alice").
+    Gte(cols.Age(), 18).
+    In(cols.ID(), []int64{1, 2, 3}).
+    Find(ctx)
+```
+
+`Eq(field, nil)` 仍生成绑定 NULL 值的等值条件，不转换为 `IS NULL`；传入切片也不会转换为 IN。请显式使用 `IsNull` 和 `In`。嵌套分组继续使用 `Where(builder.Or{...})` 或 `Where(builder.And{...})`。
+
 #### 查询单条记录 (`Get`)
 `Get` 返回 `(model T, err error)`。模型为指针，未查询到记录时返回 `nil, nil`：
 

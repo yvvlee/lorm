@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/yvvlee/lorm"
-	"github.com/yvvlee/lorm/builder"
 )
 
 type UserRepository struct {
@@ -18,9 +17,9 @@ func NewUserRepository(engine *lorm.Engine) *UserRepository {
 }
 
 func (r *UserRepository) ListAdults(ctx context.Context, minAge int) ([]*User, error) {
-	var u User
+	cols := User_Cols()
 	return r.QueryStmt().
-		Where(builder.Gte(u.LormCols().Age(), minAge)).
-		Asc(u.LormCols().ID()).
+		Gte(cols.Age(), minAge).
+		Asc(cols.ID()).
 		Find(ctx)
 }
