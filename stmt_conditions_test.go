@@ -70,3 +70,40 @@ func TestShortcutEqualityKeepsBoundValues(t *testing.T) {
 	_, _, err = engine.Query[*testNoPrimaryKeyModel]().ID(1).Eq("name", "a").ToSql()
 	require.ErrorContains(t, err, "primary key")
 }
+
+func TestAndMatchesGroupedWhere(t *testing.T) {
+	engine := &Engine{
+		config: &Config{
+			Dialect: DialectConfig{
+				Escaper:           names.NewQuoter('"', '"'),
+				PlaceholderFormat: builder.Dollar,
+			},
+		},
+	}
+	conditions := []builder.Sqlizer{
+		builder.Gte("age", 18),
+		builder.Or{
+			builder.Eq{"u.group": "admin"},
+			builder.IsNull("deleted"),
+		},
+	}
+	for _, group := range [][]builder.Sqlizer{nil, conditions[:1], conditions} {
+		want := builder.And(group)
+		query := engine.Query[*fixtureModel]().Select("id").Eq("active", true)
+		update := engine.Update[*fixtureModel]().Set("name", "Alice")
+		deletion := engine.Delete[*fixtureModel]()
+		checkGroupedWhere(t, query.Clone().Where(want), query.And(group...))
+		checkGroupedWhere(t, update.Clone().Where(want), update.And(group...))
+		checkGroupedWhere(t, deletion.Clone().Where(want), deletion.And(group...))
+	}
+}
+
+func checkGroupedWhere(t *testing.T, want, got builder.Sqlizer) {
+	t.Helper()
+	expected, values, err := want.ToSql()
+	require.NoError(t, err)
+	sql, args, err := got.ToSql()
+	require.NoError(t, err)
+	require.Equal(t, expected, sql)
+	require.Equal(t, values, args)
+}

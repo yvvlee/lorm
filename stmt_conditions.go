@@ -12,6 +12,14 @@ type orderedConditionValue interface {
 	cmp.Ordered | time.Time
 }
 
+// And adds one grouped WHERE condition using builder.And.
+// Parameters: predicates are combined in order, including builder.And's empty-group semantics.
+// Returns: the statement for chaining.
+// Throws: none. Construction errors surface on execution or ToSql.
+func (s *SelectStmt[T]) And(predicates ...builder.Sqlizer) *SelectStmt[T] {
+	return s.Where(builder.And(predicates))
+}
+
 // Eq adds an AND condition using the same semantics as Where(builder.Eq).
 // Parameters: field is an identifier; any values are bound as parameters.
 // Returns: this statement for chaining; construction errors surface on execution or ToSql.
@@ -116,6 +124,14 @@ func (s *SelectStmt[T]) Between[V orderedConditionValue](field string, start, en
 	return s.Where(builder.Between(field, start, end))
 }
 
+// And adds one grouped WHERE condition using builder.And.
+// Parameters: predicates are combined in order, including builder.And's empty-group semantics.
+// Returns: the statement for chaining.
+// Throws: none. Construction errors surface on execution or ToSql.
+func (s *UpdateStmt[T]) And(predicates ...builder.Sqlizer) *UpdateStmt[T] {
+	return s.Where(builder.And(predicates))
+}
+
 // Eq adds an AND condition using the same semantics as Where(builder.Eq).
 // Parameters: field is an identifier; any values are bound as parameters.
 // Returns: this statement for chaining; construction errors surface on execution or ToSql.
@@ -218,6 +234,14 @@ func (s *UpdateStmt[T]) IsNotNull(field string) *UpdateStmt[T] {
 // Throws: none.
 func (s *UpdateStmt[T]) Between[V orderedConditionValue](field string, start, end V) *UpdateStmt[T] {
 	return s.Where(builder.Between(field, start, end))
+}
+
+// And adds one grouped WHERE condition using builder.And.
+// Parameters: predicates are combined in order, including builder.And's empty-group semantics.
+// Returns: the statement for chaining.
+// Throws: none. Construction errors surface on execution or ToSql.
+func (s *DeleteStmt[T]) And(predicates ...builder.Sqlizer) *DeleteStmt[T] {
+	return s.Where(builder.And(predicates))
 }
 
 // Eq adds an AND condition using the same semantics as Where(builder.Eq).
