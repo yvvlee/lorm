@@ -373,10 +373,11 @@ _, err := engine.Update[*Member]().
         c.SetActive(false),
         c.SetBioNull(),
     ).
-    Where(c.AgeBetween(18, 60)).
-    Where(c.IDIn(42, 43)).
+    Where(c.AgeBetween(18, 60), c.IDIn(42, 43)).
     Exec(ctx)
 ```
+
+查询、更新和删除都支持 `Where(c.AgeGte(18), c.ActiveEq(true))`，多个条件按 AND 分组。条件切片可用 `Where(conditions)` 或 `And(conditions...)`。首个参数为 SQL 字符串时，后续参数仍用作绑定值。
 
 `c.Age()` 返回列名，`c.AgeEq(18)` 返回 `builder.Eq{c.Age(): 18}`。条件支持表别名和 `builder.And`、`builder.Or`。赋值始终使用原始列名。可以与 `Set`、`SetMap` 混用。手动更新需要自行指定条件，不会自动刷新时间或版本。
 

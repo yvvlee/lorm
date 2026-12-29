@@ -372,10 +372,11 @@ _, err := engine.Update[*Member]().
         c.SetActive(false),
         c.SetBioNull(),
     ).
-    Where(c.AgeBetween(18, 60)).
-    Where(c.IDIn(42, 43)).
+    Where(c.AgeBetween(18, 60), c.IDIn(42, 43)).
     Exec(ctx)
 ```
+
+Queries, updates and deletes accept `Where(c.AgeGte(18), c.ActiveEq(true))` as an AND group. Pass a predicate slice with `Where(conditions)` or `And(conditions...)`. When the first argument is a SQL string, subsequent arguments remain bound values.
 
 `c.Age()` returns the column name and `c.AgeEq(18)` returns `builder.Eq{c.Age(): 18}`. Conditions support aliases and composition with `builder.And` and `builder.Or`. Assignments always use unqualified names. You can mix SetFields with Set and SetMap. Manual updates require explicit filters and leave timestamps and version management to the caller.
 

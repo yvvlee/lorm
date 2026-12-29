@@ -107,3 +107,45 @@ func checkGroupedWhere(t *testing.T, want, got builder.Sqlizer) {
 	require.Equal(t, expected, sql)
 	require.Equal(t, values, args)
 }
+
+func TestWhereMultiplePredicates(t *testing.T) {
+	engine := &Engine{
+		config: &Config{
+			Dialect: DialectConfig{
+				Escaper:           names.NewQuoter('"', '"'),
+				PlaceholderFormat: builder.Dollar,
+			},
+		},
+	}
+	a := builder.Gt("u.age", 18)
+	b := builder.Eq{"u.active": true}
+	c := builder.Or{
+		builder.Eq{"u.group": "admin"},
+		builder.IsNull("u.group"),
+	}
+	list := []builder.Sqlizer{a, b, c}
+	query := engine.Query[*fixtureModel]().Select("id")
+	update := engine.Update[*fixtureModel]().Set("age", 25)
+	deletion := engine.Delete[*fixtureModel]()
+	checkGroupedWhere(t, query.Clone().And(list...), query.Clone().Where(a, b, c))
+	checkGroupedWhere(t, update.Clone().And(list...), update.Where(a, b, c))
+	checkGroupedWhere(t, deletion.Clone().And(list...), deletion.Where(a, b, c))
+	checkGroupedWhere(t, query.Clone().And(list...), query.Clone().Where(list))
+	checkGroupedWhere(t, query.Clone().And(list...), query.Clone().Where(a, map[string]any(b), c))
+	checkGroupedWhere(t, query.Clone().And(b, a), query.Clone().Where(map[string]any(b), a))
+	sql, args, err := query.Where("age > ? AND active = ?", 18, true).ToSql()
+	require.NoError(t, err)
+	require.Contains(t, sql, "age > $1 AND active = $2")
+	require.Equal(t, []any{18, true}, args)
+}
+
+func TestWhereRejectsInvalidExtraArguments(t *testing.T) {
+	engine := &Engine{config: &Config{}}
+	p := builder.Eq{"id": 1}
+	_, _, err := engine.Query[*fixtureModel]().Where(p, "active = ?", true).ToSql()
+	require.ErrorContains(t, err, "Where argument 2")
+	_, err = engine.Update[*fixtureModel]().Set("age", 0).Where(p, nil).Exec(t.Context())
+	require.ErrorContains(t, err, "Where argument 2")
+	_, err = engine.Delete[*fixtureModel]().Where(p, builder.IsNull("deleted"), 123).Exec(t.Context())
+	require.ErrorContains(t, err, "Where argument 3")
+}

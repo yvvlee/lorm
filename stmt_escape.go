@@ -67,3 +67,57 @@ func escapeMap(escaper names.Escaper, m map[string]any) (map[string]any, error) 
 	}
 	return escaped, nil
 }
+
+// Raw SQL owns all its arguments. Structured predicates must be grouped before
+// escaping so every column, including nested OR expressions, is quoted once.
+func applyWhere[B interface{ Where(any, ...any) B }](escaper names.Escaper, b B, pred any, args []any) error {
+	if _, raw := pred.(string); raw {
+		b.Where(pred, args...)
+		return nil
+	}
+	if len(args) > 0 {
+		group, err := whereGroup(pred, args)
+		if err != nil {
+			return err
+		}
+		pred = group
+	}
+	if list, ok := pred.([]builder.Sqlizer); ok {
+		pred = builder.And(list)
+	}
+	escaped, err := escapePredicate(escaper, pred)
+	if err != nil {
+		return err
+	}
+	b.Where(escaped)
+	return nil
+}
+
+func whereGroup(first any, rest []any) (builder.And, error) {
+	group := make(builder.And, len(rest)+1)
+	for i := range group {
+		item := first
+		if i > 0 {
+			item = rest[i-1]
+		}
+		condition, ok := whereCondition(item)
+		if !ok {
+			return nil, fmt.Errorf("lorm: Where argument %d must be a SQL predicate, got %T", i+1, item)
+		}
+		group[i] = condition
+	}
+	return group, nil
+}
+
+func whereCondition(item any) (builder.Sqlizer, bool) {
+	switch v := item.(type) {
+	case builder.Sqlizer:
+		return v, true
+	case map[string]any:
+		return builder.Eq(v), true
+	case []builder.Sqlizer:
+		return builder.And(v), true
+	default:
+		return nil, false
+	}
+}

@@ -505,32 +505,13 @@ func (s *SelectStmt[T]) CrossJoin(join string, rest ...any) *SelectStmt[T] {
 	return s
 }
 
-// Where adds an expression to the WHERE clause of the query.
-//
-// Expressions are ANDed together in the generated SQL.
-//
-// Where accepts several types for its pred argument:
-//
-// nil OR "" - ignored.
-//
-// string - SQL expression.
-// If the expression has SQL placeholders then a set of arguments must be passed
-// as well, one for each placeholder.
-//
-// map[string]any OR Eq - map of SQL expressions to values. Each key is
-// transformed into an expression like "<key> = ?", with the corresponding value
-// bound to the placeholder. Nil, slices, arrays, pointers, and driver values
-// are passed as one bound value; use builder.IsNull, builder.IsNotNull,
-// builder.In, or builder.NotIn explicitly when you need those predicate forms.
-//
-// Where will panic if pred isn't any of the above types.
+// Where combines multiple predicates with AND.
+// Parameters: pass SQL with bound arguments, predicates (Sqlizer or map), or a []builder.Sqlizer.
+// Returns: the statement for chaining.
+// Throws: none. Invalid predicates are reported by ToSql or Exec.
 func (s *SelectStmt[T]) Where(pred any, args ...any) *SelectStmt[T] {
-	if s.err != nil {
-		return s
-	}
-	pred, s.err = escapePredicate(s.engine.Escaper(), pred)
 	if s.err == nil {
-		s.builder.Where(pred, args...)
+		s.err = applyWhere(s.engine.Escaper(), s.builder, pred, args)
 	}
 	return s
 }

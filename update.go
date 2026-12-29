@@ -222,14 +222,13 @@ func (s *UpdateStmt[T]) SetMap(clauses map[string]any) *UpdateStmt[T] {
 	return s
 }
 
-// Where adds WHERE expressions to the query.
+// Where combines multiple predicates with AND.
+// Parameters: pass SQL with bound arguments, predicates (Sqlizer or map), or a []builder.Sqlizer.
+// Returns: the statement for chaining.
+// Throws: none. Invalid predicates are reported by ToSql or Exec.
 func (s *UpdateStmt[T]) Where(pred any, args ...any) *UpdateStmt[T] {
-	if s.err != nil {
-		return s
-	}
-	pred, s.err = escapePredicate(s.engine.Escaper(), pred)
 	if s.err == nil {
-		s.builder.Where(pred, args...)
+		s.err = applyWhere(s.engine.Escaper(), s.builder, pred, args)
 	}
 	return s
 }
