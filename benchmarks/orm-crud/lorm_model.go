@@ -153,8 +153,8 @@ func (u *LormUser) LormAfterInsert(result lorm.InsertResult) error {
 func (u *LormUser) LormBeforeUpdate(now lorm.HookTime) (lorm.UpdatePlan, error) {
 	return lorm.UpdatePlan{
 		PrimaryKeyCount: 1,
-		Where:           []lorm.ColumnValue{{Column: "id", Value: u.ID}},
-		Set: []lorm.ColumnValue{
+		Where:           []lorm.ColumnValue[lorm.Table]{{Column: "id", Value: u.ID}},
+		Set: []lorm.ColumnValue[lorm.Table]{
 			{Column: "name", Value: u.Name},
 			{Column: "alias", Value: u.Alias},
 			{Column: "age", Value: u.Age},

@@ -3,6 +3,10 @@
 package testdata
 
 import (
+	_lorm_builder "github.com/yvvlee/lorm/builder"
+
+	"time"
+
 	"github.com/yvvlee/lorm"
 )
 
@@ -114,24 +118,24 @@ func (m *User) LormAfterInsert(result lorm.InsertResult) error {
 
 func (m *User) LormBeforeUpdate(now lorm.HookTime) (lorm.UpdatePlan, error) {
 	plan := lorm.UpdatePlan{
-		Set:       make([]lorm.ColumnValue, 0, 5),
-		Where:     make([]lorm.ColumnValue, 0),
+		Set:       make([]lorm.ColumnValue[lorm.Table], 0, 5),
+		Where:     make([]lorm.ColumnValue[lorm.Table], 0),
 		Increment: make([]string, 0, 1),
 	}
 	plan.PrimaryKeyCount++
-	plan.Where = append(plan.Where, lorm.ColumnValue{
+	plan.Where = append(plan.Where, lorm.ColumnValue[lorm.Table]{
 		Column: "id",
 		Value:  m.ID,
 	})
-	plan.Set = append(plan.Set, lorm.ColumnValue{
+	plan.Set = append(plan.Set, lorm.ColumnValue[lorm.Table]{
 		Column: "name",
 		Value:  m.Name,
 	})
-	plan.Set = append(plan.Set, lorm.ColumnValue{
+	plan.Set = append(plan.Set, lorm.ColumnValue[lorm.Table]{
 		Column: "age",
 		Value:  m.Age,
 	})
-	plan.Set = append(plan.Set, lorm.ColumnValue{
+	plan.Set = append(plan.Set, lorm.ColumnValue[lorm.Table]{
 		Column: "updated_at",
 		Value:  now,
 	})
@@ -182,11 +186,225 @@ func (f *lormFields_User) ID() string {
 	}
 	return f.alias + ".id"
 }
+
+// SetID targets the unqualified column even on an aliased accessor.
+// Parameters: value is the new field value.
+// Returns: a User assignment.
+// Throws: none.
+func (f *lormFields_User) SetID(value int) lorm.ColumnValue[*User] {
+	return lorm.ColumnValue[*User]{
+		Column: "id",
+		Value:  value,
+	}
+}
+
+// IDIsNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) IDIsNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNull(f.ID())
+}
+
+// IDIsNotNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) IDIsNotNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNotNull(f.ID())
+}
+
+// IDEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) IDEq(value int) _lorm_builder.Eq {
+	return _lorm_builder.Eq{f.ID(): value}
+}
+
+// IDNotEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) IDNotEq(value int) _lorm_builder.NotEq {
+	return _lorm_builder.NotEq{f.ID(): value}
+}
+
+// IDIn uses the current column alias.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) IDIn(value ...int) _lorm_builder.Sqlizer {
+	return _lorm_builder.In(f.ID(), value)
+}
+
+// IDNotIn uses the current column alias. An empty list matches all rows.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) IDNotIn(value ...int) _lorm_builder.Sqlizer {
+	return _lorm_builder.NotIn(f.ID(), value)
+}
+
+// IDGt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) IDGt(value int) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gt(f.ID(), value)
+}
+
+// IDGte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) IDGte(value int) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gte(f.ID(), value)
+}
+
+// IDLt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) IDLt(value int) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lt(f.ID(), value)
+}
+
+// IDLte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) IDLte(value int) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lte(f.ID(), value)
+}
+
+// IDBetween uses the current column alias.
+// Parameters: inclusive bounds.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) IDBetween(start, end int) _lorm_builder.Sqlizer {
+	return _lorm_builder.Between(f.ID(), start, end)
+}
 func (f *lormFields_User) Name() string {
 	if f.alias == "" {
 		return "name"
 	}
 	return f.alias + ".name"
+}
+
+// SetName targets the unqualified column even on an aliased accessor.
+// Parameters: value is the new field value.
+// Returns: a User assignment.
+// Throws: none.
+func (f *lormFields_User) SetName(value string) lorm.ColumnValue[*User] {
+	return lorm.ColumnValue[*User]{
+		Column: "name",
+		Value:  value,
+	}
+}
+
+// NameIsNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) NameIsNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNull(f.Name())
+}
+
+// NameIsNotNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) NameIsNotNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNotNull(f.Name())
+}
+
+// NameEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) NameEq(value string) _lorm_builder.Eq {
+	return _lorm_builder.Eq{f.Name(): value}
+}
+
+// NameNotEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) NameNotEq(value string) _lorm_builder.NotEq {
+	return _lorm_builder.NotEq{f.Name(): value}
+}
+
+// NameIn uses the current column alias.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) NameIn(value ...string) _lorm_builder.Sqlizer {
+	return _lorm_builder.In(f.Name(), value)
+}
+
+// NameNotIn uses the current column alias. An empty list matches all rows.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) NameNotIn(value ...string) _lorm_builder.Sqlizer {
+	return _lorm_builder.NotIn(f.Name(), value)
+}
+
+// NameGt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) NameGt(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gt(f.Name(), value)
+}
+
+// NameGte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) NameGte(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gte(f.Name(), value)
+}
+
+// NameLt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) NameLt(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lt(f.Name(), value)
+}
+
+// NameLte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) NameLte(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lte(f.Name(), value)
+}
+
+// NameBetween uses the current column alias.
+// Parameters: inclusive bounds.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) NameBetween(start, end string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Between(f.Name(), start, end)
+}
+
+// NameLike uses the current column alias.
+// Parameters: SQL pattern.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) NameLike(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Like(f.Name(), string(value))
+}
+
+// NameNotLike uses the current column alias.
+// Parameters: SQL pattern.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) NameNotLike(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.NotLike(f.Name(), string(value))
 }
 func (f *lormFields_User) Age() string {
 	if f.alias == "" {
@@ -194,17 +412,314 @@ func (f *lormFields_User) Age() string {
 	}
 	return f.alias + ".age"
 }
+
+// SetAge targets the unqualified column even on an aliased accessor.
+// Parameters: value is the new field value.
+// Returns: a User assignment.
+// Throws: none.
+func (f *lormFields_User) SetAge(value int) lorm.ColumnValue[*User] {
+	return lorm.ColumnValue[*User]{
+		Column: "age",
+		Value:  value,
+	}
+}
+
+// AgeIsNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) AgeIsNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNull(f.Age())
+}
+
+// AgeIsNotNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) AgeIsNotNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNotNull(f.Age())
+}
+
+// AgeEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) AgeEq(value int) _lorm_builder.Eq {
+	return _lorm_builder.Eq{f.Age(): value}
+}
+
+// AgeNotEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) AgeNotEq(value int) _lorm_builder.NotEq {
+	return _lorm_builder.NotEq{f.Age(): value}
+}
+
+// AgeIn uses the current column alias.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) AgeIn(value ...int) _lorm_builder.Sqlizer {
+	return _lorm_builder.In(f.Age(), value)
+}
+
+// AgeNotIn uses the current column alias. An empty list matches all rows.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) AgeNotIn(value ...int) _lorm_builder.Sqlizer {
+	return _lorm_builder.NotIn(f.Age(), value)
+}
+
+// AgeGt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) AgeGt(value int) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gt(f.Age(), value)
+}
+
+// AgeGte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) AgeGte(value int) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gte(f.Age(), value)
+}
+
+// AgeLt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) AgeLt(value int) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lt(f.Age(), value)
+}
+
+// AgeLte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) AgeLte(value int) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lte(f.Age(), value)
+}
+
+// AgeBetween uses the current column alias.
+// Parameters: inclusive bounds.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) AgeBetween(start, end int) _lorm_builder.Sqlizer {
+	return _lorm_builder.Between(f.Age(), start, end)
+}
 func (f *lormFields_User) CreatedAt() string {
 	if f.alias == "" {
 		return "created_at"
 	}
 	return f.alias + ".created_at"
 }
+
+// SetCreatedAt targets the unqualified column even on an aliased accessor.
+// Parameters: value is the new field value.
+// Returns: a User assignment.
+// Throws: none.
+func (f *lormFields_User) SetCreatedAt(value time.Time) lorm.ColumnValue[*User] {
+	return lorm.ColumnValue[*User]{
+		Column: "created_at",
+		Value:  value,
+	}
+}
+
+// CreatedAtIsNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) CreatedAtIsNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNull(f.CreatedAt())
+}
+
+// CreatedAtIsNotNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) CreatedAtIsNotNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNotNull(f.CreatedAt())
+}
+
+// CreatedAtEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) CreatedAtEq(value time.Time) _lorm_builder.Eq {
+	return _lorm_builder.Eq{f.CreatedAt(): value}
+}
+
+// CreatedAtNotEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) CreatedAtNotEq(value time.Time) _lorm_builder.NotEq {
+	return _lorm_builder.NotEq{f.CreatedAt(): value}
+}
+
+// CreatedAtIn uses the current column alias.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) CreatedAtIn(value ...time.Time) _lorm_builder.Sqlizer {
+	return _lorm_builder.In(f.CreatedAt(), value)
+}
+
+// CreatedAtNotIn uses the current column alias. An empty list matches all rows.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) CreatedAtNotIn(value ...time.Time) _lorm_builder.Sqlizer {
+	return _lorm_builder.NotIn(f.CreatedAt(), value)
+}
+
+// CreatedAtGt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) CreatedAtGt(value time.Time) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gt(f.CreatedAt(), value)
+}
+
+// CreatedAtGte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) CreatedAtGte(value time.Time) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gte(f.CreatedAt(), value)
+}
+
+// CreatedAtLt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) CreatedAtLt(value time.Time) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lt(f.CreatedAt(), value)
+}
+
+// CreatedAtLte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) CreatedAtLte(value time.Time) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lte(f.CreatedAt(), value)
+}
+
+// CreatedAtBetween uses the current column alias.
+// Parameters: inclusive bounds.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) CreatedAtBetween(start, end time.Time) _lorm_builder.Sqlizer {
+	return _lorm_builder.Between(f.CreatedAt(), start, end)
+}
 func (f *lormFields_User) UpdatedAt() string {
 	if f.alias == "" {
 		return "updated_at"
 	}
 	return f.alias + ".updated_at"
+}
+
+// SetUpdatedAt targets the unqualified column even on an aliased accessor.
+// Parameters: value is the new field value.
+// Returns: a User assignment.
+// Throws: none.
+func (f *lormFields_User) SetUpdatedAt(value time.Time) lorm.ColumnValue[*User] {
+	return lorm.ColumnValue[*User]{
+		Column: "updated_at",
+		Value:  value,
+	}
+}
+
+// UpdatedAtIsNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) UpdatedAtIsNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNull(f.UpdatedAt())
+}
+
+// UpdatedAtIsNotNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) UpdatedAtIsNotNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNotNull(f.UpdatedAt())
+}
+
+// UpdatedAtEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) UpdatedAtEq(value time.Time) _lorm_builder.Eq {
+	return _lorm_builder.Eq{f.UpdatedAt(): value}
+}
+
+// UpdatedAtNotEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) UpdatedAtNotEq(value time.Time) _lorm_builder.NotEq {
+	return _lorm_builder.NotEq{f.UpdatedAt(): value}
+}
+
+// UpdatedAtIn uses the current column alias.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) UpdatedAtIn(value ...time.Time) _lorm_builder.Sqlizer {
+	return _lorm_builder.In(f.UpdatedAt(), value)
+}
+
+// UpdatedAtNotIn uses the current column alias. An empty list matches all rows.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) UpdatedAtNotIn(value ...time.Time) _lorm_builder.Sqlizer {
+	return _lorm_builder.NotIn(f.UpdatedAt(), value)
+}
+
+// UpdatedAtGt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) UpdatedAtGt(value time.Time) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gt(f.UpdatedAt(), value)
+}
+
+// UpdatedAtGte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) UpdatedAtGte(value time.Time) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gte(f.UpdatedAt(), value)
+}
+
+// UpdatedAtLt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) UpdatedAtLt(value time.Time) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lt(f.UpdatedAt(), value)
+}
+
+// UpdatedAtLte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) UpdatedAtLte(value time.Time) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lte(f.UpdatedAt(), value)
+}
+
+// UpdatedAtBetween uses the current column alias.
+// Parameters: inclusive bounds.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_User) UpdatedAtBetween(start, end time.Time) _lorm_builder.Sqlizer {
+	return _lorm_builder.Between(f.UpdatedAt(), start, end)
 }
 
 func (f *lormFields_User) All() []string {

@@ -132,7 +132,7 @@ func (s *UpdateStmt[T]) enterManualMode() bool {
 	case updateModeUnset:
 		s.mode = updateModeManual
 	case updateModeModel:
-		s.err = errors.New("lorm.Update(): SetModel cannot be mixed with Set or SetMap")
+		s.err = errors.New("lorm.Update(): SetModel cannot be mixed with Set, SetMap or SetFields")
 		return false
 	}
 	return true
@@ -147,6 +147,21 @@ func (s *UpdateStmt[T]) Set(column string, value any) *UpdateStmt[T] {
 	return s
 }
 
+// SetFields appends generated assignments in caller order.
+// Parameters: fields must belong to the updated table.
+// Returns: the statement, with construction errors deferred to ToSql or Exec.
+// Throws: none.
+func (s *UpdateStmt[T]) SetFields(fields ...ColumnValue[T]) *UpdateStmt[T] {
+	if len(fields) == 0 || !s.enterManualMode() {
+		return s
+	}
+	escaper := s.engine.Escaper()
+	for _, field := range fields {
+		s.builder.Set(escaper.Escape(field.Column), field.Value)
+	}
+	return s
+}
+
 // SetModel creates a full-field update plan for one model. The model must not be nil.
 func (s *UpdateStmt[T]) SetModel(model T) *UpdateStmt[T] {
 	if s.err != nil {
@@ -154,7 +169,7 @@ func (s *UpdateStmt[T]) SetModel(model T) *UpdateStmt[T] {
 	}
 	switch s.mode {
 	case updateModeManual:
-		s.err = errors.New("lorm.Update(): SetModel cannot be mixed with Set or SetMap")
+		s.err = errors.New("lorm.Update(): SetModel cannot be mixed with Set, SetMap or SetFields")
 		return s
 	case updateModeModel:
 		s.err = errors.New("lorm.Update().SetModel() can only be called once")

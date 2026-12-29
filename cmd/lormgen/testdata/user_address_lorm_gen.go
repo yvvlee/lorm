@@ -3,6 +3,8 @@
 package testdata
 
 import (
+	_lorm_builder "github.com/yvvlee/lorm/builder"
+
 	"github.com/yvvlee/lorm"
 )
 
@@ -89,11 +91,187 @@ func (f *lormFields_UserAddress) ID() string {
 	}
 	return f.alias + ".id"
 }
+
+// IDIsNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) IDIsNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNull(f.ID())
+}
+
+// IDIsNotNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) IDIsNotNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNotNull(f.ID())
+}
+
+// IDEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) IDEq(value int) _lorm_builder.Eq {
+	return _lorm_builder.Eq{f.ID(): value}
+}
+
+// IDNotEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) IDNotEq(value int) _lorm_builder.NotEq {
+	return _lorm_builder.NotEq{f.ID(): value}
+}
+
+// IDIn uses the current column alias.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) IDIn(value ...int) _lorm_builder.Sqlizer {
+	return _lorm_builder.In(f.ID(), value)
+}
+
+// IDNotIn uses the current column alias. An empty list matches all rows.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) IDNotIn(value ...int) _lorm_builder.Sqlizer {
+	return _lorm_builder.NotIn(f.ID(), value)
+}
+
+// IDGt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) IDGt(value int) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gt(f.ID(), value)
+}
+
+// IDGte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) IDGte(value int) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gte(f.ID(), value)
+}
+
+// IDLt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) IDLt(value int) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lt(f.ID(), value)
+}
+
+// IDLte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) IDLte(value int) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lte(f.ID(), value)
+}
+
+// IDBetween uses the current column alias.
+// Parameters: inclusive bounds.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) IDBetween(start, end int) _lorm_builder.Sqlizer {
+	return _lorm_builder.Between(f.ID(), start, end)
+}
 func (f *lormFields_UserAddress) Int64Alias() string {
 	if f.alias == "" {
 		return "int64_alias"
 	}
 	return f.alias + ".int64_alias"
+}
+
+// Int64AliasIsNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) Int64AliasIsNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNull(f.Int64Alias())
+}
+
+// Int64AliasIsNotNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) Int64AliasIsNotNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNotNull(f.Int64Alias())
+}
+
+// Int64AliasEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) Int64AliasEq(value Int64Alias) _lorm_builder.Eq {
+	return _lorm_builder.Eq{f.Int64Alias(): value}
+}
+
+// Int64AliasNotEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) Int64AliasNotEq(value Int64Alias) _lorm_builder.NotEq {
+	return _lorm_builder.NotEq{f.Int64Alias(): value}
+}
+
+// Int64AliasIn uses the current column alias.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) Int64AliasIn(value ...Int64Alias) _lorm_builder.Sqlizer {
+	return _lorm_builder.In(f.Int64Alias(), value)
+}
+
+// Int64AliasNotIn uses the current column alias. An empty list matches all rows.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) Int64AliasNotIn(value ...Int64Alias) _lorm_builder.Sqlizer {
+	return _lorm_builder.NotIn(f.Int64Alias(), value)
+}
+
+// Int64AliasGt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) Int64AliasGt(value Int64Alias) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gt(f.Int64Alias(), value)
+}
+
+// Int64AliasGte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) Int64AliasGte(value Int64Alias) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gte(f.Int64Alias(), value)
+}
+
+// Int64AliasLt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) Int64AliasLt(value Int64Alias) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lt(f.Int64Alias(), value)
+}
+
+// Int64AliasLte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) Int64AliasLte(value Int64Alias) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lte(f.Int64Alias(), value)
+}
+
+// Int64AliasBetween uses the current column alias.
+// Parameters: inclusive bounds.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) Int64AliasBetween(start, end Int64Alias) _lorm_builder.Sqlizer {
+	return _lorm_builder.Between(f.Int64Alias(), start, end)
 }
 func (f *lormFields_UserAddress) Strings() string {
 	if f.alias == "" {
@@ -101,17 +279,241 @@ func (f *lormFields_UserAddress) Strings() string {
 	}
 	return f.alias + ".strings"
 }
+
+// StringsIsNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) StringsIsNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNull(f.Strings())
+}
+
+// StringsIsNotNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) StringsIsNotNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNotNull(f.Strings())
+}
 func (f *lormFields_UserAddress) Address() string {
 	if f.alias == "" {
 		return "addr_address"
 	}
 	return f.alias + ".addr_address"
 }
+
+// AddressIsNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) AddressIsNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNull(f.Address())
+}
+
+// AddressIsNotNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) AddressIsNotNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNotNull(f.Address())
+}
+
+// AddressEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) AddressEq(value string) _lorm_builder.Eq {
+	return _lorm_builder.Eq{f.Address(): value}
+}
+
+// AddressNotEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) AddressNotEq(value string) _lorm_builder.NotEq {
+	return _lorm_builder.NotEq{f.Address(): value}
+}
+
+// AddressIn uses the current column alias.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) AddressIn(value ...string) _lorm_builder.Sqlizer {
+	return _lorm_builder.In(f.Address(), value)
+}
+
+// AddressNotIn uses the current column alias. An empty list matches all rows.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) AddressNotIn(value ...string) _lorm_builder.Sqlizer {
+	return _lorm_builder.NotIn(f.Address(), value)
+}
+
+// AddressGt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) AddressGt(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gt(f.Address(), value)
+}
+
+// AddressGte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) AddressGte(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gte(f.Address(), value)
+}
+
+// AddressLt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) AddressLt(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lt(f.Address(), value)
+}
+
+// AddressLte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) AddressLte(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lte(f.Address(), value)
+}
+
+// AddressBetween uses the current column alias.
+// Parameters: inclusive bounds.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) AddressBetween(start, end string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Between(f.Address(), start, end)
+}
+
+// AddressLike uses the current column alias.
+// Parameters: SQL pattern.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) AddressLike(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Like(f.Address(), string(value))
+}
+
+// AddressNotLike uses the current column alias.
+// Parameters: SQL pattern.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) AddressNotLike(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.NotLike(f.Address(), string(value))
+}
 func (f *lormFields_UserAddress) PostCode() string {
 	if f.alias == "" {
 		return "addr_post_code"
 	}
 	return f.alias + ".addr_post_code"
+}
+
+// PostCodeIsNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) PostCodeIsNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNull(f.PostCode())
+}
+
+// PostCodeIsNotNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) PostCodeIsNotNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNotNull(f.PostCode())
+}
+
+// PostCodeEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) PostCodeEq(value string) _lorm_builder.Eq {
+	return _lorm_builder.Eq{f.PostCode(): value}
+}
+
+// PostCodeNotEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) PostCodeNotEq(value string) _lorm_builder.NotEq {
+	return _lorm_builder.NotEq{f.PostCode(): value}
+}
+
+// PostCodeIn uses the current column alias.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) PostCodeIn(value ...string) _lorm_builder.Sqlizer {
+	return _lorm_builder.In(f.PostCode(), value)
+}
+
+// PostCodeNotIn uses the current column alias. An empty list matches all rows.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) PostCodeNotIn(value ...string) _lorm_builder.Sqlizer {
+	return _lorm_builder.NotIn(f.PostCode(), value)
+}
+
+// PostCodeGt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) PostCodeGt(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gt(f.PostCode(), value)
+}
+
+// PostCodeGte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) PostCodeGte(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gte(f.PostCode(), value)
+}
+
+// PostCodeLt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) PostCodeLt(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lt(f.PostCode(), value)
+}
+
+// PostCodeLte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) PostCodeLte(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lte(f.PostCode(), value)
+}
+
+// PostCodeBetween uses the current column alias.
+// Parameters: inclusive bounds.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) PostCodeBetween(start, end string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Between(f.PostCode(), start, end)
+}
+
+// PostCodeLike uses the current column alias.
+// Parameters: SQL pattern.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) PostCodeLike(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Like(f.PostCode(), string(value))
+}
+
+// PostCodeNotLike uses the current column alias.
+// Parameters: SQL pattern.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_UserAddress) PostCodeNotLike(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.NotLike(f.PostCode(), string(value))
 }
 
 func (f *lormFields_UserAddress) All() []string {

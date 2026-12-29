@@ -3,6 +3,8 @@
 package main
 
 import (
+	_lorm_builder "github.com/yvvlee/lorm/builder"
+
 	"github.com/yvvlee/lorm"
 )
 
@@ -92,20 +94,20 @@ func (m *Account) LormAfterInsert(result lorm.InsertResult) error {
 
 func (m *Account) LormBeforeUpdate(now lorm.HookTime) (lorm.UpdatePlan, error) {
 	plan := lorm.UpdatePlan{
-		Set:       make([]lorm.ColumnValue, 0, 3),
-		Where:     make([]lorm.ColumnValue, 0),
+		Set:       make([]lorm.ColumnValue[lorm.Table], 0, 3),
+		Where:     make([]lorm.ColumnValue[lorm.Table], 0),
 		Increment: make([]string, 0, 1),
 	}
 	plan.PrimaryKeyCount++
-	plan.Where = append(plan.Where, lorm.ColumnValue{
+	plan.Where = append(plan.Where, lorm.ColumnValue[lorm.Table]{
 		Column: "id",
 		Value:  m.ID,
 	})
-	plan.Set = append(plan.Set, lorm.ColumnValue{
+	plan.Set = append(plan.Set, lorm.ColumnValue[lorm.Table]{
 		Column: "owner",
 		Value:  m.Owner,
 	})
-	plan.Set = append(plan.Set, lorm.ColumnValue{
+	plan.Set = append(plan.Set, lorm.ColumnValue[lorm.Table]{
 		Column: "balance",
 		Value:  m.Balance,
 	})
@@ -147,17 +149,330 @@ func (f *lormFields_Account) ID() string {
 	}
 	return f.alias + ".id"
 }
+
+// SetID targets the unqualified column even on an aliased accessor.
+// Parameters: value is the new field value.
+// Returns: a Account assignment.
+// Throws: none.
+func (f *lormFields_Account) SetID(value int64) lorm.ColumnValue[*Account] {
+	return lorm.ColumnValue[*Account]{
+		Column: "id",
+		Value:  value,
+	}
+}
+
+// IDIsNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) IDIsNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNull(f.ID())
+}
+
+// IDIsNotNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) IDIsNotNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNotNull(f.ID())
+}
+
+// IDEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) IDEq(value int64) _lorm_builder.Eq {
+	return _lorm_builder.Eq{f.ID(): value}
+}
+
+// IDNotEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) IDNotEq(value int64) _lorm_builder.NotEq {
+	return _lorm_builder.NotEq{f.ID(): value}
+}
+
+// IDIn uses the current column alias.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) IDIn(value ...int64) _lorm_builder.Sqlizer {
+	return _lorm_builder.In(f.ID(), value)
+}
+
+// IDNotIn uses the current column alias. An empty list matches all rows.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) IDNotIn(value ...int64) _lorm_builder.Sqlizer {
+	return _lorm_builder.NotIn(f.ID(), value)
+}
+
+// IDGt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) IDGt(value int64) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gt(f.ID(), value)
+}
+
+// IDGte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) IDGte(value int64) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gte(f.ID(), value)
+}
+
+// IDLt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) IDLt(value int64) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lt(f.ID(), value)
+}
+
+// IDLte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) IDLte(value int64) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lte(f.ID(), value)
+}
+
+// IDBetween uses the current column alias.
+// Parameters: inclusive bounds.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) IDBetween(start, end int64) _lorm_builder.Sqlizer {
+	return _lorm_builder.Between(f.ID(), start, end)
+}
 func (f *lormFields_Account) Owner() string {
 	if f.alias == "" {
 		return "owner"
 	}
 	return f.alias + ".owner"
 }
+
+// SetOwner targets the unqualified column even on an aliased accessor.
+// Parameters: value is the new field value.
+// Returns: a Account assignment.
+// Throws: none.
+func (f *lormFields_Account) SetOwner(value string) lorm.ColumnValue[*Account] {
+	return lorm.ColumnValue[*Account]{
+		Column: "owner",
+		Value:  value,
+	}
+}
+
+// OwnerIsNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) OwnerIsNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNull(f.Owner())
+}
+
+// OwnerIsNotNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) OwnerIsNotNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNotNull(f.Owner())
+}
+
+// OwnerEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) OwnerEq(value string) _lorm_builder.Eq {
+	return _lorm_builder.Eq{f.Owner(): value}
+}
+
+// OwnerNotEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) OwnerNotEq(value string) _lorm_builder.NotEq {
+	return _lorm_builder.NotEq{f.Owner(): value}
+}
+
+// OwnerIn uses the current column alias.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) OwnerIn(value ...string) _lorm_builder.Sqlizer {
+	return _lorm_builder.In(f.Owner(), value)
+}
+
+// OwnerNotIn uses the current column alias. An empty list matches all rows.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) OwnerNotIn(value ...string) _lorm_builder.Sqlizer {
+	return _lorm_builder.NotIn(f.Owner(), value)
+}
+
+// OwnerGt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) OwnerGt(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gt(f.Owner(), value)
+}
+
+// OwnerGte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) OwnerGte(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gte(f.Owner(), value)
+}
+
+// OwnerLt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) OwnerLt(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lt(f.Owner(), value)
+}
+
+// OwnerLte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) OwnerLte(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lte(f.Owner(), value)
+}
+
+// OwnerBetween uses the current column alias.
+// Parameters: inclusive bounds.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) OwnerBetween(start, end string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Between(f.Owner(), start, end)
+}
+
+// OwnerLike uses the current column alias.
+// Parameters: SQL pattern.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) OwnerLike(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Like(f.Owner(), string(value))
+}
+
+// OwnerNotLike uses the current column alias.
+// Parameters: SQL pattern.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) OwnerNotLike(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.NotLike(f.Owner(), string(value))
+}
 func (f *lormFields_Account) Balance() string {
 	if f.alias == "" {
 		return "balance"
 	}
 	return f.alias + ".balance"
+}
+
+// SetBalance targets the unqualified column even on an aliased accessor.
+// Parameters: value is the new field value.
+// Returns: a Account assignment.
+// Throws: none.
+func (f *lormFields_Account) SetBalance(value int64) lorm.ColumnValue[*Account] {
+	return lorm.ColumnValue[*Account]{
+		Column: "balance",
+		Value:  value,
+	}
+}
+
+// BalanceIsNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) BalanceIsNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNull(f.Balance())
+}
+
+// BalanceIsNotNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) BalanceIsNotNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNotNull(f.Balance())
+}
+
+// BalanceEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) BalanceEq(value int64) _lorm_builder.Eq {
+	return _lorm_builder.Eq{f.Balance(): value}
+}
+
+// BalanceNotEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) BalanceNotEq(value int64) _lorm_builder.NotEq {
+	return _lorm_builder.NotEq{f.Balance(): value}
+}
+
+// BalanceIn uses the current column alias.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) BalanceIn(value ...int64) _lorm_builder.Sqlizer {
+	return _lorm_builder.In(f.Balance(), value)
+}
+
+// BalanceNotIn uses the current column alias. An empty list matches all rows.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) BalanceNotIn(value ...int64) _lorm_builder.Sqlizer {
+	return _lorm_builder.NotIn(f.Balance(), value)
+}
+
+// BalanceGt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) BalanceGt(value int64) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gt(f.Balance(), value)
+}
+
+// BalanceGte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) BalanceGte(value int64) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gte(f.Balance(), value)
+}
+
+// BalanceLt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) BalanceLt(value int64) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lt(f.Balance(), value)
+}
+
+// BalanceLte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) BalanceLte(value int64) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lte(f.Balance(), value)
+}
+
+// BalanceBetween uses the current column alias.
+// Parameters: inclusive bounds.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Account) BalanceBetween(start, end int64) _lorm_builder.Sqlizer {
+	return _lorm_builder.Between(f.Balance(), start, end)
 }
 
 func (f *lormFields_Account) All() []string {

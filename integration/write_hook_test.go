@@ -53,10 +53,10 @@ func (m *Test) LormAfterInsert(result lorm.InsertResult) error {
 func (m *Test) LormBeforeUpdate(now lorm.HookTime) (lorm.UpdatePlan, error) {
 	return lorm.UpdatePlan{
 		PrimaryKeyCount: 1,
-		Where: []lorm.ColumnValue{
+		Where: []lorm.ColumnValue[lorm.Table]{
 			{Column: "id", Value: m.ID},
 		},
-		Set: []lorm.ColumnValue{
+		Set: []lorm.ColumnValue[lorm.Table]{
 			{Column: "index", Value: m.Int},
 			{Column: "int_p", Value: m.IntP},
 			{Column: "bool", Value: m.Bool},
@@ -113,11 +113,11 @@ func (m *updateSemanticsModel) LormAfterInsert(result lorm.InsertResult) error {
 func (m *updateSemanticsModel) LormBeforeUpdate(now lorm.HookTime) (lorm.UpdatePlan, error) {
 	return lorm.UpdatePlan{
 		PrimaryKeyCount: 1,
-		Where: []lorm.ColumnValue{
+		Where: []lorm.ColumnValue[lorm.Table]{
 			{Column: "id", Value: m.ID},
 			{Column: "version", Value: m.Version},
 		},
-		Set: []lorm.ColumnValue{
+		Set: []lorm.ColumnValue[lorm.Table]{
 			{Column: "name", Value: m.Name},
 			{Column: "updated_at", Value: now},
 		},

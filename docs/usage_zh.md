@@ -362,8 +362,40 @@ users, err := engine.Query[*User]().
 
 ### 更新数据 (Update)
 
+#### 类型安全的条件与局部更新
+
+[可运行示例](../example/typed_fields/model_test.go) 使用 `Member` 表模型。调用生成的赋值方法时，Go 检查值类型。`SetFields` 检查这些赋值是否属于当前表。普通表模型也能使用它。
+
+```go
+c := Member_Cols()
+_, err := engine.Update[*Member]().
+    SetFields(
+        c.SetActive(false),
+        c.SetBioNull(),
+    ).
+    Where(c.AgeBetween(18, 60)).
+    Where(c.IDIn(42, 43)).
+    Exec(ctx)
+```
+
+`c.Age()` 返回列名，`c.AgeEq(18)` 返回 `builder.Eq{c.Age(): 18}`。条件支持表别名和 `builder.And`、`builder.Or`。赋值始终使用原始列名。可以与 `Set`、`SetMap` 混用。手动更新需要自行指定条件，不会自动刷新时间或版本。
+
+- 标量支持 Eq、NotEq、In、NotIn。数字、字符串和 time.Time 还支持 Gt、Gte、Lt、Lte、Between。
+- 字符串支持 Like、NotLike，通配符由调用方提供。所有列均支持 IsNull 和 IsNotNull。
+- 集合可写成 `c.AgeIn(ages...)`。空 In 恒假，空 NotIn 恒真。不要将可能为空的 NotIn 作为更新或删除的唯一限制。
+
+#### 使用 Field[T] 省略列
+
+`Age lorm.Field[int]` 的零值和 `lorm.Unset[int]()` 会让 INSERT 省略该列，SetModel 保留原值。`lorm.Null[int]()` 写 SQL NULL，`lorm.Value(0)` 写整数 0。实例可调用 `Set`、`SetNull`、`Reset`。固定占位符绑定未设置字段会返回 `ErrFieldUnset`。批量插入要求各行实际列一致，不能省略所有列。
+
+新模型中未查询的三态字段保持未设置。普通字段仍会完整写回。JSON 请求使用 `json:",omitzero"` 可省略未设置字段并保留显式 null。带 json 列标签时，使用生成的置空方法写入 SQL NULL。
+
+三态字段不可用作主键、自增、托管时间或版本列。避免指向 Field 的指针、嵌套 Field 和重复的可空包装。
+
+**升级** 同步升级 LORM 和 lormgen，重新生成模型。手写更新钩子的列值对改用 `lorm.ColumnValue[lorm.Table]`。若字段名与生成方法冲突，重命名 Go 字段并用标签保留原列名。
+
 #### 部分更新 (`Set` / `SetMap`)
-做局部字段修改时，推荐使用 `SetMap` 或 `Set`，避免未赋值字段以零值写回：
+动态指定列时，可使用 `SetMap` 或 `Set`，避免未赋值字段以零值写回：
 
 ```go
 var u User
@@ -387,7 +419,7 @@ _, err := engine.Update[*User]().
 ```
 
 #### 全模型更新 (`SetModel`)
-`SetModel` 会按模型描述符更新所有映射列：
+`SetModel` 会按模型描述符更新普通映射列及已设置的三态字段：
 
 ```go
 user.Name = "Alice Full"
@@ -397,7 +429,7 @@ _, err := engine.Update[*User]().
 	Exec(ctx)
 ```
 
-> ⚠️ **警告**：`SetModel` 会将结构体中的零值（如 `""`、`0`、`false`）完整写回数据库。该方法不能与 `Set` 或 `SetMap` 混用。
+> ⚠️ **警告**：`SetModel` 会将结构体中的零值（如 `""`、`0`、`false`）完整写回数据库。该方法不能与 `Set`、`SetMap` 或 `SetFields` 混用。
 
 ---
 

@@ -361,8 +361,40 @@ users, err := engine.Query[*User]().
 
 ### Update
 
+#### Typed conditions and partial updates
+
+The [runnable example](../example/typed_fields/model_test.go) uses a Member table. Generated setters check value types. SetFields checks the target model. Ordinary table models also support typed updates.
+
+```go
+c := Member_Cols()
+_, err := engine.Update[*Member]().
+    SetFields(
+        c.SetActive(false),
+        c.SetBioNull(),
+    ).
+    Where(c.AgeBetween(18, 60)).
+    Where(c.IDIn(42, 43)).
+    Exec(ctx)
+```
+
+`c.Age()` returns the column name and `c.AgeEq(18)` returns `builder.Eq{c.Age(): 18}`. Conditions support aliases and composition with `builder.And` and `builder.Or`. Assignments always use unqualified names. You can mix SetFields with Set and SetMap. Manual updates require explicit filters and leave timestamps and version management to the caller.
+
+- Scalars support Eq, NotEq, In and NotIn. Numbers, strings and time.Time also support Gt, Gte, Lt, Lte and Between.
+- Strings support Like and NotLike with caller-supplied wildcards. All columns support IsNull and IsNotNull.
+- Use `c.AgeIn(ages...)` for slices. Empty In is false. Empty NotIn is true. Avoid relying on a potentially empty NotIn as the only filter for updates or deletes.
+
+#### Omitting columns with Field[T]
+
+The zero value of `Age lorm.Field[int]` and `lorm.Unset[int]()` omit age on insert and preserve it on SetModel. Use `lorm.Null[int]()` for SQL NULL and `lorm.Value(0)` for zero. Instances support Set, SetNull and Reset. Binding an unset field to a fixed placeholder returns ErrFieldUnset. Batch rows require matching nonempty column lists.
+
+Unselected fields on fresh models stay unset when declared as Field. Ordinary fields still write their zero values. Use `json:",omitzero"` to omit unset keys while preserving explicit null. For JSON columns use the generated null setter to write SQL NULL.
+
+Keep primary keys, auto-increment columns, managed timestamps and versions outside Field. Avoid pointers to Field, nested Field and additional nullable wrappers.
+
+**Migration** Upgrade LORM and lormgen together, then regenerate the models. Use `lorm.ColumnValue[lorm.Table]` in handwritten update hooks. If a field conflicts with a generated method, rename the Go field and preserve the column name with a tag.
+
 #### Partial Updates (`Set` / `SetMap`)
-Always prefer `SetMap` or `Set` for partial updates to avoid overwriting unassigned fields with zero-values:
+For dynamic columns, use `SetMap` or `Set` to avoid overwriting unassigned fields with zero-values:
 
 ```go
 var u User
@@ -386,7 +418,7 @@ _, err := engine.Update[*User]().
 ```
 
 #### Full-Model Updates (`SetModel`)
-`SetModel` updates all columns mapped by the model descriptor:
+`SetModel` updates ordinary mapped columns and explicitly set Field values:
 
 ```go
 user.Name = "Alice Full"
@@ -396,7 +428,7 @@ _, err := engine.Update[*User]().
 	Exec(ctx)
 ```
 
-> ⚠️ **Warning**: `SetModel` writes zero values (e.g. `""`, `0`, `false`) to the database. It cannot be combined with `Set` or `SetMap`.
+> ⚠️ **Warning**: `SetModel` writes zero values (e.g. `""`, `0`, `false`) to the database. It cannot be combined with `Set`, `SetMap` or `SetFields`.
 
 ---
 

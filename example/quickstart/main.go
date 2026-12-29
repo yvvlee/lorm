@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/yvvlee/lorm/builder"
 	"github.com/yvvlee/lorm/example/internal/exampleutil"
 )
 
@@ -34,7 +33,7 @@ func main() {
 	}
 
 	loadedAlice, err := engine.Query[*User]().
-		Where(builder.Eq{u.LormCols().Email(): "alice@example.com"}).
+		Where(u.LormCols().EmailEq("alice@example.com")).
 		Get(ctx)
 	if err != nil {
 		log.Fatal(err)
@@ -47,9 +46,7 @@ func main() {
 
 	if _, err := engine.Update[*User]().
 		ID(loadedAlice.ID).
-		SetMap(map[string]any{
-			u.LormCols().Name(): "Alice Updated",
-		}).
+		SetFields(u.LormCols().SetName("Alice Updated")).
 		Exec(ctx); err != nil {
 		log.Fatal(err)
 	}

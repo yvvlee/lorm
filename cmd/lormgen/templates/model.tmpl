@@ -6,6 +6,7 @@
 package {{.Package}}
 
 import (
+{{if .ImportBuilder}}_lorm_builder "github.com/yvvlee/lorm/builder"{{end}}
 {{range .Imports}}
     {{.Alias}} {{.Path}}
 {{end}}
@@ -36,7 +37,9 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
                     m.{{.EnsureFullName}} = new({{.EnsureType}})
                 }
                 {{- end }}
-                {{- if .IsJSON }}
+                {{- if and .TriState .IsJSON }}
+                return m.{{.FullName}}.JSONScanner()
+                {{- else if .IsJSON }}
                 return {{$.LormImportAlias}}.NewJSONFieldWrapper(&m.{{.FullName}})
                 {{- else }}
                 return &m.{{.FullName}}
@@ -55,7 +58,9 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
         {{- end }}
         return row.Scan(
             {{- range $struct.Fields}}
-                {{- if .IsJSON }}
+                {{- if and .TriState .IsJSON }}
+            m.{{.FullName}}.JSONScanner(),
+                {{- else if .IsJSON }}
             {{$.LormImportAlias}}.NewJSONFieldWrapper(&m.{{.FullName}}),
                 {{- else }}
             &m.{{.FullName}},
@@ -73,7 +78,9 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
                     m.{{.EnsureFullName}} = new({{.EnsureType}})
                 }
                 {{- end }}
-                {{- if .IsJSON }}
+                {{- if .TriState }}
+                return m.{{.FullName}}
+                {{- else if .IsJSON }}
                 return {{$.LormImportAlias}}.NewJSONFieldWrapper(&m.{{.FullName}})
                 {{- else }}
                     {{- if .Pointer }}
@@ -91,6 +98,7 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
 
     {{if ne $struct.TableName ""}}
     {{if $struct.NeedsBeforeInsertHook}}
+    {{if not $struct.DynamicInsert}}
     var {{$.RawVarPrefix}}_{{$struct.Name}}_insert_columns = []string{
         {{- range $struct.Fields }}
         {{quote .DBField}},
@@ -107,6 +115,7 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
     }
     {{end}}
 
+    {{end}}
     func (m *{{$struct.Name}}) LormBeforeInsert(now {{$.LormImportAlias}}.HookTime) {{$.LormImportAlias}}.InsertPlan {
         {{- range $struct.EnsureFields }}
         if m.{{.EnsureFullName}} == nil {
@@ -177,6 +186,12 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
                     {{- end }}
                 {{- end }}
             {{- end }}
+        {{- end }}
+        {{- if $struct.DynamicInsert }}
+        plan.Columns = make([]string,0,{{len $struct.Fields}})
+        plan.Values = make([]any,0,{{len $struct.Fields}})
+        {{- else }}
+        {{- if $struct.NeedsAfterInsertHook }}
         if plan.AutoIncrementZero {
             plan.Columns = {{$.RawVarPrefix}}_{{$struct.Name}}_insert_columns_without_auto_increment
         } else {
@@ -186,9 +201,13 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
         plan.Columns = {{$.RawVarPrefix}}_{{$struct.Name}}_insert_columns
         {{- end }}
         plan.Values = make([]any, 0, len(plan.Columns))
+        {{- end }}
         {{- range $struct.Fields }}
             {{- if .IsAutoIncrement }}
         if !plan.AutoIncrementZero {
+                {{- if $struct.DynamicInsert }}
+            plan.Columns = append(plan.Columns, {{quote .DBField}})
+                {{- end }}
                 {{- if .IsJSON }}
             plan.Values = append(plan.Values, {{$.LormImportAlias}}.NewJSONFieldWrapper(&m.{{.FullName}}))
                 {{- else if .Pointer }}
@@ -201,7 +220,15 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
             plan.Values = append(plan.Values, m.{{.FullName}})
                 {{- end }}
         }
+            {{- else if .TriState }}
+        if arg, include := m.{{.FullName}}.{{if .IsJSON}}JSONArg{{else}}SQLArg{{end}}(); include {
+            plan.Columns = append(plan.Columns, {{quote .DBField}})
+            plan.Values = append(plan.Values, arg)
+        }
             {{- else }}
+                {{- if $struct.DynamicInsert }}
+        plan.Columns = append(plan.Columns, {{quote .DBField}})
+                {{- end }}
                 {{- if .IsJSON }}
         plan.Values = append(plan.Values, {{$.LormImportAlias}}.NewJSONFieldWrapper(&m.{{.FullName}}))
                 {{- else if .Pointer }}
@@ -262,32 +289,32 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
         }
         {{- end }}
         plan := {{$.LormImportAlias}}.UpdatePlan{
-            Set: make([]{{$.LormImportAlias}}.ColumnValue, 0, {{len $struct.Fields}}),
-            Where: make([]{{$.LormImportAlias}}.ColumnValue, 0),
+            Set: make([]{{$.LormImportAlias}}.ColumnValue[{{$.LormImportAlias}}.Table], 0, {{len $struct.Fields}}),
+            Where: make([]{{$.LormImportAlias}}.ColumnValue[{{$.LormImportAlias}}.Table], 0),
             Increment: make([]string, 0, 1),
         }
         {{- range $struct.Fields }}
             {{- if .IsPrimaryKey }}
         plan.PrimaryKeyCount++
                 {{- if .IsJSON }}
-        plan.Where = append(plan.Where, {{$.LormImportAlias}}.ColumnValue{
+        plan.Where = append(plan.Where, {{$.LormImportAlias}}.ColumnValue[{{$.LormImportAlias}}.Table]{
             Column: {{quote .DBField}},
             Value: {{$.LormImportAlias}}.NewJSONFieldWrapper(&m.{{.FullName}}),
         })
                 {{- else if .Pointer }}
         if m.{{.FullName}} == nil {
-            plan.Where = append(plan.Where, {{$.LormImportAlias}}.ColumnValue{
+            plan.Where = append(plan.Where, {{$.LormImportAlias}}.ColumnValue[{{$.LormImportAlias}}.Table]{
             Column: {{quote .DBField}},
             Value: nil,
         })
         } else {
-            plan.Where = append(plan.Where, {{$.LormImportAlias}}.ColumnValue{
+            plan.Where = append(plan.Where, {{$.LormImportAlias}}.ColumnValue[{{$.LormImportAlias}}.Table]{
             Column: {{quote .DBField}},
             Value: m.{{.FullName}},
         })
         }
                 {{- else }}
-        plan.Where = append(plan.Where, {{$.LormImportAlias}}.ColumnValue{
+        plan.Where = append(plan.Where, {{$.LormImportAlias}}.ColumnValue[{{$.LormImportAlias}}.Table]{
             Column: {{quote .DBField}},
             Value: m.{{.FullName}},
         })
@@ -298,7 +325,7 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
             return plan, {{$.LormImportAlias}}.NilVersionError({{quote $struct.Name}}, {{quote .FullName}})
         }
                 {{- end }}
-        plan.Where = append(plan.Where, {{$.LormImportAlias}}.ColumnValue{
+        plan.Where = append(plan.Where, {{$.LormImportAlias}}.ColumnValue[{{$.LormImportAlias}}.Table]{
             Column: {{quote .DBField}},
             Value: m.{{.FullName}},
         })
@@ -306,46 +333,53 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
             {{- else if .IsCreated }}
             {{- else if .IsUpdated }}
                 {{- if eq .ManagedTimeKind "time" }}
-        plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue{
+        plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue[{{$.LormImportAlias}}.Table]{
             Column: {{quote .DBField}},
             Value: now,
         })
                 {{- else if eq .ManagedTimeKind "null_time" }}
-        plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue{
+        plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue[{{$.LormImportAlias}}.Table]{
             Column: {{quote .DBField}},
             Value: {{$.LormImportAlias}}.ManagedNullTime(now),
         })
                 {{- else if eq .ManagedTimeKind "string" }}
-        plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue{
+        plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue[{{$.LormImportAlias}}.Table]{
             Column: {{quote .DBField}},
             Value: {{$.LormImportAlias}}.ManagedTimeString(now),
         })
                 {{- else }}
-        plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue{
+        plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue[{{$.LormImportAlias}}.Table]{
             Column: {{quote .DBField}},
             Value: {{.ManagedTimeKind}}(now.Unix()),
         })
                 {{- end }}
+            {{- else if .TriState }}
+        if arg, include := m.{{.FullName}}.{{if .IsJSON}}JSONArg{{else}}SQLArg{{end}}(); include {
+            plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue[{{$.LormImportAlias}}.Table]{
+                Column: {{quote .DBField}},
+                Value: arg,
+            })
+        }
             {{- else }}
                 {{- if .IsJSON }}
-        plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue{
+        plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue[{{$.LormImportAlias}}.Table]{
             Column: {{quote .DBField}},
             Value: {{$.LormImportAlias}}.NewJSONFieldWrapper(&m.{{.FullName}}),
         })
                 {{- else if .Pointer }}
         if m.{{.FullName}} == nil {
-            plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue{
+            plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue[{{$.LormImportAlias}}.Table]{
             Column: {{quote .DBField}},
             Value: nil,
         })
         } else {
-            plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue{
+            plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue[{{$.LormImportAlias}}.Table]{
             Column: {{quote .DBField}},
             Value: m.{{.FullName}},
         })
         }
                 {{- else }}
-        plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue{
+        plan.Set = append(plan.Set, {{$.LormImportAlias}}.ColumnValue[{{$.LormImportAlias}}.Table]{
             Column: {{quote .DBField}},
             Value: m.{{.FullName}},
         })
@@ -462,6 +496,54 @@ const {{.RawVarPrefix}}_requires_64_bit_int uint = 1 << 63
             }
             return f.alias + {{quote (printf ".%s" .DBField)}}
         }
+        {{- $field := . }}
+        {{- if and $struct.TableName .SetterType }}
+
+        // Set{{.Name}} targets the unqualified column even on an aliased accessor.
+        // Parameters: value is the new field value.
+        // Returns: a {{$struct.Name}} assignment.
+        // Throws: none.
+        func (f *lormFields_{{$struct.Name}}) Set{{.Name}}(value {{.SetterType}}) {{$.LormImportAlias}}.ColumnValue[*{{$struct.Name}}] {
+            {{- if and .Pointer (not .IsJSON) }}
+            if value == nil { return f.Set{{.Name}}Null() }
+            {{- end }}
+            return {{$.LormImportAlias}}.ColumnValue[*{{$struct.Name}}]{
+                Column: {{quote .DBField}},
+                Value: {{if .IsJSON}}{{$.LormImportAlias}}.NewJSONFieldWrapper(&value){{else}}value{{end}},
+            }
+        }
+        {{- if .Nullable }}
+
+        // Set{{.Name}}Null requests SQL NULL.
+        // Parameters: none.
+        // Returns: a {{$struct.Name}} assignment.
+        // Throws: none.
+        func (f *lormFields_{{$struct.Name}}) Set{{.Name}}Null() {{$.LormImportAlias}}.ColumnValue[*{{$struct.Name}}] {
+            return {{$.LormImportAlias}}.ColumnValue[*{{$struct.Name}}]{
+                Column: {{quote .DBField}},
+                Value: nil,
+            }
+        }
+        {{- end }}
+        {{- end }}
+        {{- range $op := .Operators }}
+        {{- $null := or (eq $op "IsNull") (eq $op "IsNotNull") }}
+        {{- $eq := or (eq $op "Eq") (eq $op "NotEq") }}
+        {{- $list := or (eq $op "In") (eq $op "NotIn") }}
+        {{- $like := or (eq $op "Like") (eq $op "NotLike") }}
+
+        // {{$field.Name}}{{$op}} uses the current column alias.{{if eq $op "NotIn"}} An empty list matches all rows.{{end}}
+        // Parameters: {{if $null}}none{{else if $list}}values to compare{{else if eq $op "Between"}}inclusive bounds{{else if $like}}SQL pattern{{else}}comparison value{{end}}.
+        // Returns: a SQL predicate.
+        // Throws: none.
+        func (f *lormFields_{{$struct.Name}}) {{$field.Name}}{{$op}}({{if not $null}}{{if eq $op "Between"}}start, end{{else}}value{{end}} {{if $list}}...{{end}}{{$field.OperandType}}{{end}}) {{$.Builder}}.{{if $eq}}{{$op}}{{else}}Sqlizer{{end}} {
+            {{- if $eq }}
+            return {{$.Builder}}.{{$op}}{f.{{$field.Name}}():value}
+            {{- else }}
+            return {{$.Builder}}.{{$op}}(f.{{$field.Name}}(){{if eq $op "Between"}},start,end{{else if $like}},string(value){{else if not $null}},value{{end}})
+            {{- end }}
+        }
+        {{- end }}
     {{- end}}
 
     func (f *lormFields_{{$struct.Name}}) All() []string {

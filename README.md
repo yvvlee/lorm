@@ -215,7 +215,7 @@ cols := u.LormCols()
 
 // Type-safe WHERE and ORDER BY
 users, err := engine.Query[*User]().
-	Where(builder.Eq{cols.Email(): "alice@example.com"}).
+	Where(cols.EmailEq("alice@example.com")).
 	Desc(cols.CreatedAt()).
 	Find(ctx)
 
@@ -224,8 +224,19 @@ uCols := u.LormCols().WithAlias("u")
 ids, err := engine.Query[*User]().
 	Select(uCols.ID()).
 	From("users AS u").
-	Where(builder.Like(uCols.Email(), "%@example.com")).
+	Where(uCols.EmailLike("%@example.com")).
 	FindCols[int64](ctx)
+```
+
+Use generated setters for partial updates. See [typed updates and Field](docs/usage.md#typed-conditions-and-partial-updates) to distinguish omitted columns, SQL NULL and zero values.
+
+```go
+c := User_Cols()
+_, err := engine.Update[*User]().
+    ID(42).
+    SetFields(c.SetName("Alice")).
+    Where(c.EmailLike("%@example.com")).
+    Exec(ctx)
 ```
 
 ### 2. Context-Propagated Transactions

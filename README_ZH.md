@@ -215,7 +215,7 @@ cols := u.LormCols()
 
 // 强类型 WHERE 与 ORDER BY
 users, err := engine.Query[*User]().
-	Where(builder.Eq{cols.Email(): "alice@example.com"}).
+	Where(cols.EmailEq("alice@example.com")).
 	Desc(cols.CreatedAt()).
 	Find(ctx)
 
@@ -224,8 +224,19 @@ uCols := u.LormCols().WithAlias("u")
 ids, err := engine.Query[*User]().
 	Select(uCols.ID()).
 	From("users AS u").
-	Where(builder.Like(uCols.Email(), "%@example.com")).
+	Where(uCols.EmailLike("%@example.com")).
 	FindCols[int64](ctx)
+```
+
+局部更新使用生成的赋值方法。需要区分未设置、SQL NULL 和零值时，参见 [Field 与局部更新](docs/usage_zh.md#类型安全的条件与局部更新)。
+
+```go
+c := User_Cols()
+_, err := engine.Update[*User]().
+    ID(42).
+    SetFields(c.SetName("Alice")).
+    Where(c.EmailLike("%@example.com")).
+    Exec(ctx)
 ```
 
 ### 2. 基于 Context 的事务管理

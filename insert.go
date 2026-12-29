@@ -142,7 +142,7 @@ func (s *InsertStmt[T]) Exec(ctx context.Context) (rowsAffected int64, err error
 			return 0, err
 		}
 		if i > 0 && !sameInsertShape(plans[0], plans[i]) {
-			return 0, fmt.Errorf("lorm: insert plan at index %d has a different column shape", i)
+			return 0, fmt.Errorf("lorm: insert plan at index %d has a different column shape: got %v, expected %v", i, plans[i].Columns, plans[0].Columns)
 		}
 	}
 
@@ -173,6 +173,9 @@ func validateInsertPlan(plan InsertPlan, index int) error {
 			len(plan.Columns),
 			len(plan.Values),
 		)
+	}
+	if len(plan.Columns) == 0 {
+		return fmt.Errorf("lorm: insert plan at index %d has no columns", index)
 	}
 	if plan.AutoIncrementZero && plan.AutoIncrementColumn == "" {
 		return fmt.Errorf("lorm: insert plan at index %d marks an empty auto-increment column as zero", index)
@@ -272,7 +275,7 @@ func (s *InsertStmt[T]) execInsert(
 	insertBuilder.Columns(columns...)
 	for i, plan := range plans {
 		if !sameInsertShape(first, plan) {
-			return nil, fmt.Errorf("lorm: insert plan at index %d has a different column shape", i)
+			return nil, fmt.Errorf("lorm: insert plan at index %d has a different column shape: got %v, expected %v", i, plans[i].Columns, plans[0].Columns)
 		}
 		insertBuilder.Values(plan.Values...)
 	}

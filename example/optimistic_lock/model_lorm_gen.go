@@ -3,6 +3,10 @@
 package main
 
 import (
+	_lorm_builder "github.com/yvvlee/lorm/builder"
+
+	"time"
+
 	"github.com/yvvlee/lorm"
 )
 
@@ -103,25 +107,25 @@ func (m *Document) LormAfterInsert(result lorm.InsertResult) error {
 
 func (m *Document) LormBeforeUpdate(now lorm.HookTime) (lorm.UpdatePlan, error) {
 	plan := lorm.UpdatePlan{
-		Set:       make([]lorm.ColumnValue, 0, 4),
-		Where:     make([]lorm.ColumnValue, 0),
+		Set:       make([]lorm.ColumnValue[lorm.Table], 0, 4),
+		Where:     make([]lorm.ColumnValue[lorm.Table], 0),
 		Increment: make([]string, 0, 1),
 	}
 	plan.PrimaryKeyCount++
-	plan.Where = append(plan.Where, lorm.ColumnValue{
+	plan.Where = append(plan.Where, lorm.ColumnValue[lorm.Table]{
 		Column: "id",
 		Value:  m.ID,
 	})
-	plan.Set = append(plan.Set, lorm.ColumnValue{
+	plan.Set = append(plan.Set, lorm.ColumnValue[lorm.Table]{
 		Column: "title",
 		Value:  m.Title,
 	})
-	plan.Where = append(plan.Where, lorm.ColumnValue{
+	plan.Where = append(plan.Where, lorm.ColumnValue[lorm.Table]{
 		Column: "version",
 		Value:  m.Version,
 	})
 	plan.Increment = append(plan.Increment, "version")
-	plan.Set = append(plan.Set, lorm.ColumnValue{
+	plan.Set = append(plan.Set, lorm.ColumnValue[lorm.Table]{
 		Column: "updated_at",
 		Value:  now,
 	})
@@ -173,11 +177,225 @@ func (f *lormFields_Document) ID() string {
 	}
 	return f.alias + ".id"
 }
+
+// SetID targets the unqualified column even on an aliased accessor.
+// Parameters: value is the new field value.
+// Returns: a Document assignment.
+// Throws: none.
+func (f *lormFields_Document) SetID(value int64) lorm.ColumnValue[*Document] {
+	return lorm.ColumnValue[*Document]{
+		Column: "id",
+		Value:  value,
+	}
+}
+
+// IDIsNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) IDIsNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNull(f.ID())
+}
+
+// IDIsNotNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) IDIsNotNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNotNull(f.ID())
+}
+
+// IDEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) IDEq(value int64) _lorm_builder.Eq {
+	return _lorm_builder.Eq{f.ID(): value}
+}
+
+// IDNotEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) IDNotEq(value int64) _lorm_builder.NotEq {
+	return _lorm_builder.NotEq{f.ID(): value}
+}
+
+// IDIn uses the current column alias.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) IDIn(value ...int64) _lorm_builder.Sqlizer {
+	return _lorm_builder.In(f.ID(), value)
+}
+
+// IDNotIn uses the current column alias. An empty list matches all rows.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) IDNotIn(value ...int64) _lorm_builder.Sqlizer {
+	return _lorm_builder.NotIn(f.ID(), value)
+}
+
+// IDGt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) IDGt(value int64) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gt(f.ID(), value)
+}
+
+// IDGte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) IDGte(value int64) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gte(f.ID(), value)
+}
+
+// IDLt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) IDLt(value int64) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lt(f.ID(), value)
+}
+
+// IDLte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) IDLte(value int64) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lte(f.ID(), value)
+}
+
+// IDBetween uses the current column alias.
+// Parameters: inclusive bounds.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) IDBetween(start, end int64) _lorm_builder.Sqlizer {
+	return _lorm_builder.Between(f.ID(), start, end)
+}
 func (f *lormFields_Document) Title() string {
 	if f.alias == "" {
 		return "title"
 	}
 	return f.alias + ".title"
+}
+
+// SetTitle targets the unqualified column even on an aliased accessor.
+// Parameters: value is the new field value.
+// Returns: a Document assignment.
+// Throws: none.
+func (f *lormFields_Document) SetTitle(value string) lorm.ColumnValue[*Document] {
+	return lorm.ColumnValue[*Document]{
+		Column: "title",
+		Value:  value,
+	}
+}
+
+// TitleIsNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) TitleIsNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNull(f.Title())
+}
+
+// TitleIsNotNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) TitleIsNotNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNotNull(f.Title())
+}
+
+// TitleEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) TitleEq(value string) _lorm_builder.Eq {
+	return _lorm_builder.Eq{f.Title(): value}
+}
+
+// TitleNotEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) TitleNotEq(value string) _lorm_builder.NotEq {
+	return _lorm_builder.NotEq{f.Title(): value}
+}
+
+// TitleIn uses the current column alias.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) TitleIn(value ...string) _lorm_builder.Sqlizer {
+	return _lorm_builder.In(f.Title(), value)
+}
+
+// TitleNotIn uses the current column alias. An empty list matches all rows.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) TitleNotIn(value ...string) _lorm_builder.Sqlizer {
+	return _lorm_builder.NotIn(f.Title(), value)
+}
+
+// TitleGt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) TitleGt(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gt(f.Title(), value)
+}
+
+// TitleGte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) TitleGte(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gte(f.Title(), value)
+}
+
+// TitleLt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) TitleLt(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lt(f.Title(), value)
+}
+
+// TitleLte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) TitleLte(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lte(f.Title(), value)
+}
+
+// TitleBetween uses the current column alias.
+// Parameters: inclusive bounds.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) TitleBetween(start, end string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Between(f.Title(), start, end)
+}
+
+// TitleLike uses the current column alias.
+// Parameters: SQL pattern.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) TitleLike(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.Like(f.Title(), string(value))
+}
+
+// TitleNotLike uses the current column alias.
+// Parameters: SQL pattern.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) TitleNotLike(value string) _lorm_builder.Sqlizer {
+	return _lorm_builder.NotLike(f.Title(), string(value))
 }
 func (f *lormFields_Document) Version() string {
 	if f.alias == "" {
@@ -185,11 +403,209 @@ func (f *lormFields_Document) Version() string {
 	}
 	return f.alias + ".version"
 }
+
+// SetVersion targets the unqualified column even on an aliased accessor.
+// Parameters: value is the new field value.
+// Returns: a Document assignment.
+// Throws: none.
+func (f *lormFields_Document) SetVersion(value int) lorm.ColumnValue[*Document] {
+	return lorm.ColumnValue[*Document]{
+		Column: "version",
+		Value:  value,
+	}
+}
+
+// VersionIsNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) VersionIsNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNull(f.Version())
+}
+
+// VersionIsNotNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) VersionIsNotNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNotNull(f.Version())
+}
+
+// VersionEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) VersionEq(value int) _lorm_builder.Eq {
+	return _lorm_builder.Eq{f.Version(): value}
+}
+
+// VersionNotEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) VersionNotEq(value int) _lorm_builder.NotEq {
+	return _lorm_builder.NotEq{f.Version(): value}
+}
+
+// VersionIn uses the current column alias.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) VersionIn(value ...int) _lorm_builder.Sqlizer {
+	return _lorm_builder.In(f.Version(), value)
+}
+
+// VersionNotIn uses the current column alias. An empty list matches all rows.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) VersionNotIn(value ...int) _lorm_builder.Sqlizer {
+	return _lorm_builder.NotIn(f.Version(), value)
+}
+
+// VersionGt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) VersionGt(value int) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gt(f.Version(), value)
+}
+
+// VersionGte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) VersionGte(value int) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gte(f.Version(), value)
+}
+
+// VersionLt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) VersionLt(value int) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lt(f.Version(), value)
+}
+
+// VersionLte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) VersionLte(value int) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lte(f.Version(), value)
+}
+
+// VersionBetween uses the current column alias.
+// Parameters: inclusive bounds.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) VersionBetween(start, end int) _lorm_builder.Sqlizer {
+	return _lorm_builder.Between(f.Version(), start, end)
+}
 func (f *lormFields_Document) UpdatedAt() string {
 	if f.alias == "" {
 		return "updated_at"
 	}
 	return f.alias + ".updated_at"
+}
+
+// SetUpdatedAt targets the unqualified column even on an aliased accessor.
+// Parameters: value is the new field value.
+// Returns: a Document assignment.
+// Throws: none.
+func (f *lormFields_Document) SetUpdatedAt(value time.Time) lorm.ColumnValue[*Document] {
+	return lorm.ColumnValue[*Document]{
+		Column: "updated_at",
+		Value:  value,
+	}
+}
+
+// UpdatedAtIsNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) UpdatedAtIsNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNull(f.UpdatedAt())
+}
+
+// UpdatedAtIsNotNull uses the current column alias.
+// Parameters: none.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) UpdatedAtIsNotNull() _lorm_builder.Sqlizer {
+	return _lorm_builder.IsNotNull(f.UpdatedAt())
+}
+
+// UpdatedAtEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) UpdatedAtEq(value time.Time) _lorm_builder.Eq {
+	return _lorm_builder.Eq{f.UpdatedAt(): value}
+}
+
+// UpdatedAtNotEq uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) UpdatedAtNotEq(value time.Time) _lorm_builder.NotEq {
+	return _lorm_builder.NotEq{f.UpdatedAt(): value}
+}
+
+// UpdatedAtIn uses the current column alias.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) UpdatedAtIn(value ...time.Time) _lorm_builder.Sqlizer {
+	return _lorm_builder.In(f.UpdatedAt(), value)
+}
+
+// UpdatedAtNotIn uses the current column alias. An empty list matches all rows.
+// Parameters: values to compare.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) UpdatedAtNotIn(value ...time.Time) _lorm_builder.Sqlizer {
+	return _lorm_builder.NotIn(f.UpdatedAt(), value)
+}
+
+// UpdatedAtGt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) UpdatedAtGt(value time.Time) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gt(f.UpdatedAt(), value)
+}
+
+// UpdatedAtGte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) UpdatedAtGte(value time.Time) _lorm_builder.Sqlizer {
+	return _lorm_builder.Gte(f.UpdatedAt(), value)
+}
+
+// UpdatedAtLt uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) UpdatedAtLt(value time.Time) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lt(f.UpdatedAt(), value)
+}
+
+// UpdatedAtLte uses the current column alias.
+// Parameters: comparison value.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) UpdatedAtLte(value time.Time) _lorm_builder.Sqlizer {
+	return _lorm_builder.Lte(f.UpdatedAt(), value)
+}
+
+// UpdatedAtBetween uses the current column alias.
+// Parameters: inclusive bounds.
+// Returns: a SQL predicate.
+// Throws: none.
+func (f *lormFields_Document) UpdatedAtBetween(start, end time.Time) _lorm_builder.Sqlizer {
+	return _lorm_builder.Between(f.UpdatedAt(), start, end)
 }
 
 func (f *lormFields_Document) All() []string {

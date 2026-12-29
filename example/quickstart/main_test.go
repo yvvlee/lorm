@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/yvvlee/lorm/builder"
 	"github.com/yvvlee/lorm/example/internal/exampleutil"
 )
 
@@ -30,7 +29,7 @@ func TestQuickstartFlow(t *testing.T) {
 	assert.NoError(t, err)
 
 	loadedAlice, err := engine.Query[*User]().
-		Where(builder.Eq{u.LormCols().Email(): "alice@example.com"}).
+		Where(u.LormCols().EmailEq("alice@example.com")).
 		Get(ctx)
 	assert.NoError(t, err)
 	assert.NotNil(t, loadedAlice)
@@ -38,7 +37,7 @@ func TestQuickstartFlow(t *testing.T) {
 
 	_, err = engine.Update[*User]().
 		ID(loadedAlice.ID).
-		SetMap(map[string]any{u.LormCols().Name(): "Alice Updated"}).
+		SetFields(u.LormCols().SetName("Alice Updated")).
 		Exec(ctx)
 	assert.NoError(t, err)
 

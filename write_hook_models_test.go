@@ -57,10 +57,10 @@ func (m *fixtureModel) LormAfterInsert(result InsertResult) error {
 func (m *fixtureModel) LormBeforeUpdate(now HookTime) (UpdatePlan, error) {
 	return UpdatePlan{
 		PrimaryKeyCount: 1,
-		Where: []ColumnValue{
+		Where: []ColumnValue[Table]{
 			{Column: "id", Value: m.ID},
 		},
-		Set: []ColumnValue{
+		Set: []ColumnValue[Table]{
 			{Column: "index", Value: m.Int},
 			{Column: "int_p", Value: m.IntP},
 			{Column: "bool", Value: m.Bool},
@@ -114,8 +114,8 @@ func (m *conversionModel) LormAfterInsert(result InsertResult) error {
 func (m *conversionModel) LormBeforeUpdate(HookTime) (UpdatePlan, error) {
 	return UpdatePlan{
 		PrimaryKeyCount: 1,
-		Where:           []ColumnValue{{Column: "id", Value: m.ID}},
-		Set: []ColumnValue{
+		Where:           []ColumnValue[Table]{{Column: "id", Value: m.ID}},
+		Set: []ColumnValue[Table]{
 			{Column: "name", Value: m.Name},
 			{Column: "codes", Value: m.Codes},
 		},
@@ -150,8 +150,8 @@ func (m *reservedWordModel) LormAfterInsert(result InsertResult) error {
 func (m *reservedWordModel) LormBeforeUpdate(HookTime) (UpdatePlan, error) {
 	return UpdatePlan{
 		PrimaryKeyCount: 1,
-		Where:           []ColumnValue{{Column: "id", Value: m.ID}},
-		Set:             []ColumnValue{{Column: "group", Value: m.Group}},
+		Where:           []ColumnValue[Table]{{Column: "id", Value: m.ID}},
+		Set:             []ColumnValue[Table]{{Column: "group", Value: m.Group}},
 	}, nil
 }
 
@@ -169,8 +169,8 @@ func (*manualPrimaryKeyModel) LormAfterInsert(InsertResult) error { return nil }
 func (m *manualPrimaryKeyModel) LormBeforeUpdate(HookTime) (UpdatePlan, error) {
 	return UpdatePlan{
 		PrimaryKeyCount: 1,
-		Where:           []ColumnValue{{Column: "id", Value: m.ID}},
-		Set:             []ColumnValue{{Column: "name", Value: m.Name}},
+		Where:           []ColumnValue[Table]{{Column: "id", Value: m.ID}},
+		Set:             []ColumnValue[Table]{{Column: "name", Value: m.Name}},
 	}, nil
 }
 
@@ -183,7 +183,7 @@ func (m *testNoPrimaryKeyModel) LormBeforeInsert(HookTime) InsertPlan {
 func (*testNoPrimaryKeyModel) LormAfterInsert(InsertResult) error { return nil }
 
 func (m *testNoPrimaryKeyModel) LormBeforeUpdate(HookTime) (UpdatePlan, error) {
-	return UpdatePlan{Set: []ColumnValue{{Column: "name", Value: m.Name}}}, nil
+	return UpdatePlan{Set: []ColumnValue[Table]{{Column: "name", Value: m.Name}}}, nil
 }
 
 func (*testNoPrimaryKeyModel) LormAfterUpdate(HookTime, int64) {}
@@ -200,11 +200,11 @@ func (*testCompositePrimaryKeyModel) LormAfterInsert(InsertResult) error { retur
 func (m *testCompositePrimaryKeyModel) LormBeforeUpdate(HookTime) (UpdatePlan, error) {
 	return UpdatePlan{
 		PrimaryKeyCount: 2,
-		Where: []ColumnValue{
+		Where: []ColumnValue[Table]{
 			{Column: "account_id", Value: m.AccountID},
 			{Column: "tenant_id", Value: m.TenantID},
 		},
-		Set: []ColumnValue{{Column: "name", Value: m.Name}},
+		Set: []ColumnValue[Table]{{Column: "name", Value: m.Name}},
 	}, nil
 }
 
@@ -239,11 +239,11 @@ func (m *updateSemanticsModel) LormAfterInsert(result InsertResult) error {
 func (m *updateSemanticsModel) LormBeforeUpdate(now HookTime) (UpdatePlan, error) {
 	return UpdatePlan{
 		PrimaryKeyCount: 1,
-		Where: []ColumnValue{
+		Where: []ColumnValue[Table]{
 			{Column: "id", Value: m.ID},
 			{Column: "version", Value: m.Version},
 		},
-		Set: []ColumnValue{
+		Set: []ColumnValue[Table]{
 			{Column: "name", Value: m.Name},
 			{Column: "updated_at", Value: now},
 		},

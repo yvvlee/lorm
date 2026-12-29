@@ -38,7 +38,7 @@ type TablePointer[M any] interface {
 }
 
 // ColumnValue is an ordered column/value pair produced by generated code.
-type ColumnValue struct {
+type ColumnValue[M Model] struct {
 	Column string
 	Value  any
 }
@@ -61,8 +61,8 @@ type InsertResult struct {
 
 // UpdatePlan contains the ordered SET, WHERE, and increment operations for SetModel.
 type UpdatePlan struct {
-	Set             []ColumnValue
-	Where           []ColumnValue
+	Set             []ColumnValue[Table]
+	Where           []ColumnValue[Table]
 	Increment       []string
 	PrimaryKeyCount int
 }

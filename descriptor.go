@@ -114,10 +114,23 @@ func (m *ModelDescriptor) AllFields() []string {
 	})
 }
 
+// DynamicInsert checks whether the inserted columns depend on field state.
+// Parameters: none.
+// Returns: whether the generator must build a per-row column list.
+// Throws: none.
+func (m *ModelDescriptor) DynamicInsert() bool {
+	for _, field := range m.Fields {
+		if field != nil && field.TriState {
+			return true
+		}
+	}
+	return false
+}
+
 // NeedsBeforeInsertHook reports whether generated code must initialize managed
 // insert-time fields or handle an auto-increment field.
 func (m *ModelDescriptor) NeedsBeforeInsertHook() bool {
-	return m.hasAnyFieldFlag(FlagAutoIncrement | FlagCreated | FlagUpdated)
+	return m.DynamicInsert() || m.hasAnyFieldFlag(FlagAutoIncrement|FlagCreated|FlagUpdated)
 }
 
 // NeedsAfterInsertHook reports whether generated code must backfill an ID.
@@ -148,6 +161,11 @@ func (m *ModelDescriptor) hasAnyFieldFlag(flags FieldFlag) bool {
 
 // FieldDescriptor stores field information
 type FieldDescriptor struct {
+	TriState        bool     `json:",omitempty"`
+	Nullable        bool     `json:"-"`
+	SetterType      string   `json:"-"`
+	OperandType     string   `json:"-"`
+	Operators       []string `json:"-"`
 	Name            string
 	FullName        string
 	DBField         string

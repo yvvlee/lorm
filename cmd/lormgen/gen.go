@@ -510,6 +510,9 @@ func (g *Generator) flattenFields(pkg *packages.Package, file *lorm.FileDescript
 			}
 			for _, f := range parsed {
 				f.FullName = path + f.Name
+				if err := configureField(pkg, file, f, typeOfExpr(pkg, field.Type)); err != nil {
+					return nil, fmt.Errorf("%s.%s: %w", modelName, f.FullName, err)
+				}
 				f.DBField = prefix + f.DBField
 				if len(parents) > 0 {
 					last := parents[len(parents)-1]
@@ -756,10 +759,9 @@ func validateModelDescriptor(model *lorm.ModelDescriptor) error {
 		if field.Name == "All" || field.Name == "WithAlias" {
 			return fmt.Errorf("model %s field %s conflicts with generated method lormFields_%s.%s", model.Name, field.FullName, model.Name, field.Name)
 		}
-		if previous, exists := accessors[field.Name]; exists {
-			return fmt.Errorf("model %s fields %s and %s generate the same column accessor lormFields_%s.%s", model.Name, previous, field.FullName, model.Name, field.Name)
+		if err := registerAccessors(model, field, accessors); err != nil {
+			return err
 		}
-		accessors[field.Name] = field.FullName
 		root, _, _ := strings.Cut(field.FullName, ".")
 		if err := validateGeneratedModelMethod(model, root); err != nil {
 			return err
@@ -1185,7 +1187,7 @@ func generateCode(fileInfo *lorm.FileDescriptor) ([]byte, error) {
 		populateModelMetadata(model)
 	}
 	var buf bytes.Buffer
-	err := modelTpl.Execute(&buf, fileInfo)
+	err := modelTpl.Execute(&buf, templateData(fileInfo))
 	if err != nil {
 		return nil, fmt.Errorf("template execution failed: %v", err)
 	}
