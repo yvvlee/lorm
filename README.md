@@ -340,13 +340,13 @@ _, err := engine.Update[*User]().
 
 ## 📊 Benchmarks
 
-The recorded CRUD comparison covers LORM, GORM, XORM, and Ent on SQLite, MySQL, and PostgreSQL. Results were collected on December 3, 2026 with Go 1.27.4 on `darwin/arm64` (Apple M1 Pro). Each value is the median of three independent rounds.
+LORM v1.2.2 recorded the lowest time in 22 of 30 CRUD cases, the fewest allocated bytes in 23, and the fewest allocations in all 30. The table counts first places including ties among LORM, GORM, XORM, and Ent. Each database has 10 cases covering single rows, 100-row batches, and JSON reads.
 
-The table counts cases where LORM had the lowest value among the four ORMs. Each backend has 10 cases covering single-row and 100-row operations, including JSON reads.
+Results were collected on December 30, 2026 with Go 1.27.5 on `darwin/arm64` (Apple M1 Pro). Each value is the median of three 300 ms runs.
 
 | Metric | SQLite | MySQL | PostgreSQL |
 | :--- | ---: | ---: | ---: |
-| Time per operation (`ns/op`) | 5/10 | 5/10 | 7/10 |
+| Time per operation (`ns/op`) | 7/10 | 7/10 | 8/10 |
 | Allocated bytes per operation (`B/op`) | 7/10 | 9/10 | 7/10 |
 | Allocations per operation (`allocs/op`) | 10/10 | 10/10 | 10/10 |
 
